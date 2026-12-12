@@ -140,9 +140,9 @@ Configure a private Figma OAuth app (public apps cannot request folders:read) wi
 
 ## github
 
-Review pull requests, triage issues and check GitHub Actions runs.
+Track public repository stars and open issues, review pull requests and check GitHub Actions runs.
 
-Connect a fine-grained GitHub personal access token. Select the repositories you will work in and grant read access to Issues, Pull requests and Actions. Grant Issues write only when you need to open issues or post comments. Configure a signed webhook under Runs for repository events.
+Public repository metrics need no account. For other tools, connect a fine-grained GitHub personal access token. Select the repositories you will work in and grant read access to Issues, Pull requests and Actions. Grant Issues write only when you need to open issues or post comments. Configure a signed webhook under Runs for repository events.
 
 [API 1](https://docs.github.com/en/rest) · [API 2](https://github.com/github/rest-api-description) · [API 3](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries) · [API 4](https://github.com/github/github-mcp-server) · [API 5](https://docs.github.com/en/rest/actions/workflow-jobs)
 
@@ -155,7 +155,7 @@ Connect a fine-grained GitHub personal access token. Select the repositories you
 | Tool | Decision | Direct fixture | Purpose |
 | --- | --- | --- | --- |
 | `list_repositories` | Read | Passed | List repositories accessible to the signed-in user and return the next page number. |
-| `get_public_repository` | Read | Passed | Look up a public GitHub repository by owner and name without connecting an account. |
+| `get_public_repository` | Read | Passed | Get public repository stars, defaultBranch and openIssues (includes pull requests) without an account. Set includeIssueCount to return openIssueCount excluding pull requests. |
 | `get_repository` | Read | Passed | Get a repository's default branch, visibility, description and URLs. |
 | `search_issues` | Read | Passed | Search issues and pull requests using GitHub qualifiers such as repo:OWNER/REPO, is:issue, is:pr and is:open. |
 | `get_issue` | Read | Passed | Retrieve an issue by its repository-local number, including its body, labels and assignees. |

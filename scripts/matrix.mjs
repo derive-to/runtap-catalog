@@ -11,7 +11,8 @@ assert.deepEqual(Object.keys(manifests).sort(), integrations.filter(d => d.isDir
   "Inspect every integration before generating the matrix.");
 const summary = [], sections = [];
 let tools = 0, reviewed = 0, exercised = 0;
-for (const [id,manifest] of Object.entries(manifests)) {
+for (const id of Object.keys(manifests).sort()) {
+  const manifest = manifests[id];
   const meta = JSON.parse(await readFile("integrations/"+id+"/integration.json","utf8"));
   assert.deepEqual(meta.capabilities, manifest.tools.map(tool => tool.name).sort(), id + " must list its inspected tools");
   const writes = manifest.tools.filter(tool=>tool.approval).length;
