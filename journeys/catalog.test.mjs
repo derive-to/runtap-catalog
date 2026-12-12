@@ -61,3 +61,58 @@ test("the entire feed is searchable and every release can be inspected without i
     await cleanup(directory,{browser,host,provider});
   }
 });
+
+test("discover by task, install and connect GitHub from the catalog", { timeout: 90000 }, async () => {
+  const directory = await mkdtemp(join(tmpdir(), "rt-discover-"));
+  const catalog = join(directory, "catalog");
+  let host, provider, browser;
+  try {
+    await publish(fileURLToPath(new URL("../integrations", import.meta.url)), catalog);
+    provider = await providers(directory, catalog);
+    host = await daemon(directory, provider);
+    browser = await chromium.launch({ executablePath: process.env.RUNTAP_BROWSER_EXECUTABLE });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    page.setDefaultTimeout(15000);
+    const button = name => page.getByRole("button", { name, exact: true });
+    const link = name => page.getByRole("link", { name, exact: true });
+    await page.goto(host.pairing);
+    await link("Catalog").click();
+    await page.getByText("Custom catalog", { exact: true }).click();
+    await page.getByLabel("Custom catalog URL").fill(feed);
+    await button("Load catalog").click();
+    await button("Install GitHub").waitFor();
+    const search = page.getByLabel("Search catalog");
+    for (const [query, service] of [
+      ["send email", "Gmail"], ["calendar", "Google Calendar"], ["post message", "Slack"],
+      ["get_pull_request", "GitHub"], ["pull requests", "GitHub"],
+    ]) {
+      await search.fill(query);
+      await button("Install " + service).waitFor();
+    }
+    await button("Install GitHub").click();
+    await button("Install app").click();
+    await page.waitForURL(url => url.searchParams.get("app") === "github");
+    const openCatalog = async () => {
+      await link("Catalog").click();
+      await button(new URL(feed).hostname).click();
+      await link("Open github").waitFor();
+      await search.fill("github");
+    };
+    await openCatalog();
+    await link("Connect account").click();
+    await page.getByLabel("Account name", { exact: true }).fill("Fixture");
+    await page.getByLabel("Provider access token").fill("fixture-github");
+    await button("Save token account").click();
+    await button("Save account link").click();
+    await page.getByText("Signed in as sam", { exact: true }).waitFor();
+    await openCatalog();
+    await link("Account linked").waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (process.env.RUNTAP_EVIDENCE) await page.screenshot({path:join(process.env.RUNTAP_EVIDENCE,"linked.png")});
+    await link("Account linked").click();
+    await page.getByText("Signed in as sam", { exact: true }).waitFor();
+    assert.deepEqual(provider.problems, []);
+  } finally {
+    await cleanup(directory, { browser, host, provider });
+  }
+});

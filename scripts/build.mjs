@@ -203,6 +203,9 @@ export async function publish(root, output, selected = [], { baselines = [], mer
   const apps = [...releases, ...unchanged].map(({ app }) => app).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   if (apps.length > 512 || new Set(apps.map(app => app.id)).size !== apps.length) throw new Error("Invalid merged feed app count.");
   apps.forEach(validateDiscovery);
+  const featured = ["github", "slack", "gmail", "linear", "notion", "google-calendar"];
+  const rank = app => featured.includes(app.id) ? featured.indexOf(app.id) : featured.length;
+  apps.sort((a, b) => rank(a) - rank(b));
   const index = { version: 1, apps };
   if (Buffer.byteLength(JSON.stringify(index, null, 2) + "\n") > 512 * 1024) throw new Error("Catalog index exceeds 512 KiB");
   for (const entry of releases) history.set(entry.app.id, entry);
