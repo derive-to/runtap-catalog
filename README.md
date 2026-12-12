@@ -20,7 +20,12 @@ its own release, tools, account slots, and permission review. See the
 
 For a first call without credentials, install GitHub and run
 `get_public_repository` with `{"owner":"rust-lang","repo":"rust"}`. The result
-includes the repository URL, default branch, and description. Ledger, the offline
+includes the URL, default branch and star count. GitHub counts open pull
+requests in `openIssues`. Add `"includeIssueCount": true` to get
+`openIssueCount` from a second public lookup that excludes pull requests.
+An incomplete search fails the call to avoid saving an inaccurate count.
+
+Ledger, the offline
 example app included in Runtap, works without reaching GitHub or another service.
 
 To list the packaged feed in the CLI, run `runtap app catalog --feed local`.

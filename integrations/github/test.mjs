@@ -161,3 +161,29 @@ test("traces a pull request commit to its failed Actions job and step", async ()
   await assert.rejects(call("list_workflow_jobs", { ...repo, runId: 0 }), />= 1/);
   assert.equal(requests.length, 3);
 });
+
+test("counts only open issues for public tracking and refuses incomplete search totals", async () => {
+  const { call } = await fixture(import.meta.url, () => { throw new Error("Unexpected credentialed request"); });
+  const input = { owner: "rust-lang", repo: "rust", includeIssueCount: true };
+  const lookup = incomplete => call("get_public_repository", input, {
+    account() { throw new Error("Unexpected credential access"); },
+    http: {
+      async fetch(url, init) {
+        assert.equal(init.headers.authorization, undefined);
+        if (url === "https://api.github.com/repos/rust-lang/rust") {
+          return Response.json({ full_name: "rust-lang/rust", open_issues_count: 21, stargazers_count: 100 });
+        }
+        const target = new URL(url);
+        assert.equal(target.origin + target.pathname, "https://api.github.com/search/issues");
+        assert.equal(target.searchParams.get("q"), "repo:rust-lang/rust is:issue is:open");
+        assert.equal(target.searchParams.get("per_page"), "1");
+        return Response.json({ total_count: 13, incomplete_results: incomplete });
+      },
+    },
+  });
+  const result = await lookup(false);
+  assert.equal(result.stars, 100);
+  assert.equal(result.openIssues, 21);
+  assert.equal(result.openIssueCount, 13);
+  await assert.rejects(lookup(true), /incomplete/i);
+});

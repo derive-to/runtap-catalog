@@ -90,12 +90,19 @@ export default defineApp({
       run: (ctx, input) => paged(ctx.account("github"), "/user/repos", input.page, input.limit, { sort: "updated" }),
     },
     get_public_repository: {
-      description: "Look up a public GitHub repository by owner and name without connecting an account.",
-      input: object(repository, ["owner", "repo"]), readOnly: true,
+      description: "Get public repository stars, defaultBranch and openIssues (includes pull requests) without an account. Set includeIssueCount to return openIssueCount excluding pull requests.",
+      input: object({ ...repository, includeIssueCount: { type: "boolean", title: "Count open issues separately from pull requests" } }, ["owner", "repo"]), readOnly: true,
       async run(ctx, input) {
         const { full_name, description, default_branch, html_url, language, stargazers_count, open_issues_count, archived } =
           await github<Record<string, unknown>>(ctx.http, repoPath(input));
-        return { fullName: full_name, description, defaultBranch: default_branch, url: html_url, language, stars: stargazers_count, openIssues: open_issues_count, archived };
+        const summary = { fullName: full_name, description, defaultBranch: default_branch, url: html_url, language, stars: stargazers_count, openIssues: open_issues_count, archived };
+        if (!input.includeIssueCount) return summary;
+        const endpoint = query(origin + "/search/issues", { q: `repo:${full_name} is:issue is:open`, per_page: 1 });
+        const result = await request<{ total_count: number; incomplete_results: boolean }>(ctx.http, endpoint, { headers });
+        if (result.incomplete_results !== false || !Number.isSafeInteger(result.total_count) || result.total_count < 0) {
+          throw new Error("GitHub returned an incomplete issue count. Try again later.");
+        }
+        return { ...summary, openIssueCount: result.total_count };
       },
     },
     get_repository: {
