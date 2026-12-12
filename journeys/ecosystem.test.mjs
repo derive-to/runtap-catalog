@@ -318,6 +318,36 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
       assert.equal((await mcp(client, "microsoft-365.get_profile", {})).id, "microsoft-identity");
     });
 
+    await t.test("weekly digest outlives the agent and posts only the approved report", async () => {
+      const base = "/api/apps/google-sheets";
+      const posts = () => provider.writes.filter(write => write.tool === "slack.post_message");
+      const before = posts().length;
+      const series = await browserJson(page, origin, base + "/workflows", "POST", {
+        due_at: Date.now() + 3000, every_seconds: 604800, run_as: "personal",
+        steps: [
+          { tool: "read_report", input: { spreadsheetId: "metrics", range: "Week!A1:B3", title: "Team digest" } },
+          { app_id: "slack", tool: "post_message", input: { channel: "C123" }, from_previous: { text: "/text" } },
+        ],
+      }, 201);
+      await client.close();
+      client = undefined;
+      const current = async () => (await browserJson(page, origin, base + "/schedules")).find(row => row.id === series.id);
+      const waiting = await until(current, row => row.last_state === "awaiting_approval", "weekly digest");
+      assert.equal(posts().length, before);
+      await page.goto(origin + "/apps?app=google-sheets&view=runs");
+      const plan = page.locator(".workflow-plan");
+      await plan.getByRole("button", { name: "Review run input", exact: true }).click();
+      const proposal = JSON.parse(await plan.locator(".approval-proposal pre").innerText());
+      assert.deepEqual(proposal, { channel: "C123", text: "Team digest\nTeam: Support · Tickets: 12\nTeam: Engineering · Tickets: 8" });
+      await plan.getByRole("button", { name: "Approve run", exact: true }).click();
+      const finished = await until(current, row => row.last_state === "completed", "weekly digest completion");
+      assert.equal(finished.last_workflow, waiting.last_workflow);
+      assert.equal(posts().length, before + 1);
+      assert.equal(posts().at(-1).text, proposal.text);
+      assert.equal(posts().at(-1).channel, proposal.channel);
+      await browserJson(page, origin, base + "/schedules/" + series.id, "DELETE", undefined, 204);
+    });
+
     assert.deepEqual(provider.problems, []);
   } finally {
     for (const problem of provider?.problems ?? []) t.diagnostic(String(problem));
