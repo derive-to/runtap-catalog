@@ -1,12 +1,35 @@
 {
   "id": "confluence",
   "title": "Confluence",
-  "description": "Find and publish pages and search Confluence Cloud content.",
-  "version": "0.1.0",
+  "description": "Search Confluence Cloud spaces, read pages and publish updates.",
+  "version": "0.1.1",
   "onboarding": "Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Confluence and User Identity API permissions and the Runtap redirect URL. Connect your Atlassian account and run list_sites. Add publishing access only when you need to make changes.",
   "docs": [
     "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
     "https://developer.atlassian.com/cloud/confluence/rest/v2/",
     "https://developer.atlassian.com/cloud/confluence/advanced-searching-using-cql/"
-  ]
+  ],
+  "capabilities": [
+    "create_page",
+    "get_page",
+    "list_pages",
+    "list_sites",
+    "list_spaces",
+    "search_content",
+    "update_page"
+  ],
+  "icon": {
+    "width": 256,
+    "height": 246,
+    "paths": [
+      {
+        "fill": "#0052cc",
+        "d": "M9.26 187.33c-2.64 4.307-5.607 9.305-8.126 13.287a8.127 8.127 0 0 0 2.722 11.052l52.823 32.507a8.127 8.127 0 0 0 11.256-2.763c2.113-3.536 4.835-8.127 7.801-13.044c20.926-34.538 41.974-30.312 79.925-12.19l52.376 24.908a8.127 8.127 0 0 0 10.93-4.063l25.152-56.886a8.127 8.127 0 0 0-4.063-10.646c-11.052-5.201-33.034-15.562-52.823-25.111c-71.189-34.579-131.691-32.344-177.972 42.949"
+      },
+      {
+        "fill": "#2684ff",
+        "d": "M246.115 58.232c2.641-4.307 5.607-9.305 8.127-13.287a8.127 8.127 0 0 0-2.723-11.052L198.696 1.386a8.127 8.127 0 0 0-11.58 2.682c-2.113 3.535-4.835 8.127-7.802 13.043c-20.926 34.538-41.974 30.313-79.925 12.19L47.176 4.515a8.127 8.127 0 0 0-10.93 4.063L11.093 65.465a8.127 8.127 0 0 0 4.063 10.645c11.052 5.202 33.035 15.563 52.823 25.112c71.351 34.538 131.854 32.222 178.135-42.99"
+      }
+    ]
+  }
 }

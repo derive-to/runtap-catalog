@@ -1,11 +1,32 @@
 {
   "id": "jira",
   "title": "Jira",
-  "description": "Search, create, and move Jira Cloud work items.",
-  "version": "0.1.0",
+  "description": "Search Jira Cloud issues, post comments and move work through a workflow.",
+  "version": "0.1.1",
   "onboarding": "Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Jira and User Identity API permissions and the Runtap redirect URL. Connect your Atlassian account and run list_sites. Add publishing access only when you need to make changes.",
   "docs": [
     "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
     "https://developer.atlassian.com/cloud/jira/platform/rest/v3/"
-  ]
+  ],
+  "capabilities": [
+    "comment_on_issue",
+    "create_issue",
+    "get_issue",
+    "list_issue_types",
+    "list_projects",
+    "list_sites",
+    "list_transitions",
+    "search_issues",
+    "transition_issue"
+  ],
+  "icon": {
+    "width": 24,
+    "height": 24,
+    "paths": [
+      {
+        "fill": "#0052cc",
+        "d": "M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"
+      }
+    ]
+  }
 }

@@ -57,4 +57,4 @@ The new project includes a typed tool, fixture test, build and release commands,
 and a pinned SDK archive. You can move it to its own repository. Follow the
 [developer guide](docs/developer.md) to add your tool and install a release.
 
-[Design decisions](docs/design.md) · [Verification journeys](journeys/README.md)
+[Icon sources](docs/icons.md) · [Design decisions](docs/design.md) · [Verification journeys](journeys/README.md)

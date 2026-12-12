@@ -34,6 +34,29 @@ function validConfiguration(config) {
   return choices.length >= 1 && choices.length <= 16 && choices.every(httpsOrigin);
 }
 
+function validIcon(icon) {
+  const size = n => Number.isInteger(n) && n > 0 && n <= 512;
+  if (!icon || !size(icon.width) || !size(icon.height) || Object.keys(icon).length !== 3
+    || !Array.isArray(icon.paths) || !icon.paths.length || icon.paths.length > 8) return false;
+  let bytes = 0;
+  for (const path of icon.paths) {
+    if (!path || Object.keys(path).length !== 2 || typeof path.fill !== "string"
+      || !/^#[a-f0-9]{6}$/.test(path.fill) || typeof path.d !== "string" || path.d.length > 8192
+      || !/^[Mm][MmZzLlHhVvCcSsQqTtAa0-9., +\-]+$/.test(path.d)) return false;
+    bytes += path.d.length;
+  }
+  return bytes <= 16 * 1024;
+}
+
+function validateDiscovery({ id, icon, capabilities }) {
+  if (icon !== undefined && !validIcon(icon)) throw new Error(id + " has invalid icon");
+  if (capabilities !== undefined && (!Array.isArray(capabilities) || capabilities.length > 128
+    || new Set(capabilities).size !== capabilities.length
+    || capabilities.some(name => typeof name !== "string" || !/^[a-zA-Z0-9._-]{1,128}$/.test(name)))) {
+    throw new Error(id + " has invalid capabilities");
+  }
+}
+
 async function previousFeed(path, replacementIds, baselines, history) {
   const index = JSON.parse(await readFile(path, "utf8"));
   if (index.version !== 1 || !Array.isArray(index.apps)) throw new Error("Invalid previous feed index.");
@@ -136,7 +159,7 @@ export async function publish(root, output, selected = [], { baselines = [], mer
     if (!idPattern.test(id) || id === "ledger") throw new Error("Invalid integration ID");
     const dir = resolve(root, id);
     const meta = JSON.parse(await readFile(resolve(dir, "integration.json"), "utf8"));
-    const { title, description, version, onboarding, configuration } = meta;
+    const { title, description, version, onboarding, configuration, icon, capabilities } = meta;
     if (meta.id !== id || typeof version !== "string" || !versionPattern.test(version)) {
       throw new Error(id + " needs a matching id and a release version.");
     }
@@ -161,7 +184,10 @@ export async function publish(root, output, selected = [], { baselines = [], mer
     const source = id + "/" + version + "/" + sha256 + "/app.ts";
     assets.push({ source, data });
     const files = [{ path: "app.ts", source, sha256, size: data.length }];
-    const app = { id, title, description, release: version, setup: onboarding, ...(configuration ? { configuration } : {}), native_format: 1, files };
+    const app = { id, title, description, release: version, setup: onboarding, native_format: 1, files };
+    if (configuration) app.configuration = configuration;
+    if (icon !== undefined) app.icon = icon;
+    if (capabilities !== undefined) app.capabilities = capabilities;
     releases.push({ app, metadata: meta });
   }
   const priorManifests = await Promise.all(baselines.map(readBaseline));
@@ -176,6 +202,7 @@ export async function publish(root, output, selected = [], { baselines = [], mer
   const unchanged = mergeFrom ? await previousFeed(mergeFrom, selected, priorManifests, history) : [];
   const apps = [...releases, ...unchanged].map(({ app }) => app).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   if (apps.length > 512 || new Set(apps.map(app => app.id)).size !== apps.length) throw new Error("Invalid merged feed app count.");
+  apps.forEach(validateDiscovery);
   const index = { version: 1, apps };
   if (Buffer.byteLength(JSON.stringify(index, null, 2) + "\n") > 512 * 1024) throw new Error("Catalog index exceeds 512 KiB");
   for (const entry of releases) history.set(entry.app.id, entry);

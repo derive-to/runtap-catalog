@@ -39,7 +39,7 @@ The [workflow tests](../journeys/README.md) cover browser approvals, real MCP cl
 
 ## airtable
 
-Discover base schemas and read, create or update records.
+Find a base, inspect its tables and fields, then read or update records.
 
 Register an Airtable OAuth integration with the Runtap redirect URL, add its credentials, and grant access to your chosen bases. Enable schema.bases:read, data.records:read, and data.records:write. Connect the publishing slot separately for approved changes.
 
@@ -59,7 +59,7 @@ Register an Airtable OAuth integration with the Runtap redirect URL, add its cre
 
 ## cloudflare
 
-Inspect zones and Pages deployments, update DNS, and purge selected cached assets.
+Check Pages deployments, update DNS records and purge cached URLs.
 
 Connect a Cloudflare API token limited to the intended accounts and zones. Grant Zone Read, DNS Read or Write, Cache Purge, and Pages Read only as needed.
 
@@ -79,7 +79,7 @@ Connect a Cloudflare API token limited to the intended accounts and zones. Grant
 
 ## confluence
 
-Find and publish pages and search Confluence Cloud content.
+Search Confluence Cloud spaces, read pages and publish updates.
 
 Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Confluence and User Identity API permissions and the Runtap redirect URL. Connect your Atlassian account and run list_sites. Add publishing access only when you need to make changes.
 
@@ -99,7 +99,7 @@ Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Con
 
 ## discord
 
-Read server conversations and post or edit approved bot messages.
+Read channel history and post or edit messages as a Discord bot.
 
 Create a Discord app and add its bot to a server. Grant View Channel, Read Message History and Send Messages where needed, and enable the Message Content privileged intent if your bot is eligible. Paste the raw bot token into the app account.
 
@@ -119,7 +119,7 @@ Create a Discord app and add its bot to a server. Grant View Channel, Read Messa
 
 ## figma
 
-Inspect designs and folders, render layer previews, and review files through comments.
+Browse design files and versions, render layer previews and leave comments.
 
 Configure a private Figma OAuth app (public apps cannot request folders:read) with the Runtap redirect URL. Add its client ID and secret using client_secret_basic authentication. Connect a Figma user with access to the files and folders you want to inspect.
 
@@ -140,7 +140,7 @@ Configure a private Figma OAuth app (public apps cannot request folders:read) wi
 
 ## github
 
-Review pull requests and Actions runs, triage issues, and receive repository events.
+Review pull requests, triage issues and check GitHub Actions runs.
 
 Connect a fine-grained GitHub personal access token. Select the repositories you will work in and grant read access to Issues, Pull requests and Actions. Grant Issues write only when you need to open issues or post comments. Configure a signed webhook under Runs for repository events.
 
@@ -171,7 +171,7 @@ Connect a fine-grained GitHub personal access token. Select the repositories you
 
 ## gitlab
 
-Work with GitLab.com projects, issues, merge requests, CI pipelines and releases.
+Review merge requests, track CI pipelines and manage issues on GitLab.com.
 
 Connect a GitLab.com personal access token. Use read_api for read-only access or api when you need to create issues or post comments. For repo-scoped automation, use a project access token when your GitLab plan supports it.
 
@@ -196,7 +196,7 @@ Connect a GitLab.com personal access token. Use read_api for read-only access or
 
 ## gmail
 
-Find conversations, organize messages, and prepare and send reviewed drafts.
+Search email threads, organize messages with labels and send reviewed drafts.
 
 Use a Google OAuth web client with Gmail API enabled. Connect google to read mail, google_compose to save and send drafts, or google_organize for label changes using Gmail's modify grant. Select the same saved identity to add access.
 
@@ -220,7 +220,7 @@ Use a Google OAuth web client with Gmail API enabled. Connect google to read mai
 
 ## google-calendar
 
-Find meetings and availability, synchronize calendars, and manage invitations.
+Find open times, schedule meetings and update invitations.
 
 Use a Google OAuth web client with Calendar API enabled. Connect google to read calendars, events and availability. Add google_write for event changes and invitations.
 
@@ -241,7 +241,7 @@ Use a Google OAuth web client with Calendar API enabled. Connect google to read 
 
 ## google-docs
 
-Read document tabs, create documents, and edit text with revision checks.
+Read document tabs, create documents and edit text with revision checks.
 
 Use a Google OAuth web client with Docs API enabled. Connect google to read documents. Add google_write to create documents or edit their content.
 
@@ -259,7 +259,7 @@ Use a Google OAuth web client with Docs API enabled. Connect google to read docu
 
 ## google-drive
 
-Find, export and organize files in personal and shared drives, and read incremental changes.
+Search personal and shared drives, export files and track changes.
 
 Use a Google OAuth web client with Drive API enabled. Connect google to read personal or shared drives. Add google_write to create folders and move or trash files.
 
@@ -281,7 +281,7 @@ Use a Google OAuth web client with Drive API enabled. Connect google to read per
 
 ## google-sheets
 
-Read, append and update tabular reports and manage workbook tabs.
+Read spreadsheet reports, append rows and update cells across tabs.
 
 Use a Google OAuth web client with Sheets API enabled. Connect google to read spreadsheets and reports. Add google_write to create workbooks or edit sheets.
 
@@ -303,7 +303,7 @@ Use a Google OAuth web client with Sheets API enabled. Connect google to read sp
 
 ## hetzner
 
-Inventory cloud servers, storage and load balancers, and manage snapshots and server power.
+Check servers, volumes and load balancers, create snapshots and manage power.
 
 Connect a project-specific Hetzner Cloud API token. Use a read-only token for inventory or grant read-write access for snapshots and power actions.
 
@@ -324,7 +324,7 @@ Connect a project-specific Hetzner Cloud API token. Use a read-only token for in
 
 ## hubspot
 
-Find and update CRM contacts, companies and deals and inspect pipeline stages.
+Find and update CRM contacts, companies and deals. Check deal pipeline stages.
 
 Connect an authorized HubSpot account using an OAuth app granted read and write scopes for contacts, companies and deals. Connect the publishing slot separately for approved changes.
 
@@ -343,7 +343,7 @@ Connect an authorized HubSpot account using an OAuth app granted read and write 
 
 ## jira
 
-Search, create, and move Jira Cloud work items.
+Search Jira Cloud issues, post comments and move work through a workflow.
 
 Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Jira and User Identity API permissions and the Runtap redirect URL. Connect your Atlassian account and run list_sites. Add publishing access only when you need to make changes.
 
@@ -365,7 +365,7 @@ Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Jir
 
 ## linear
 
-Search, create and triage issues across Linear teams and projects.
+Triage issues across teams and projects, post comments and update status.
 
 Register an OAuth application in Linear using the redirect URL shown by Runtap. Add the client ID and secret, then connect a workspace account with read access. Connect the publishing slot separately for approved changes.
 
@@ -387,7 +387,7 @@ Register an OAuth application in Linear using the redirect URL shown by Runtap. 
 
 ## microsoft-365
 
-Work with Outlook mail and calendars and find files in OneDrive through Microsoft Graph.
+Read and send Outlook email, schedule events and browse OneDrive files.
 
 Use a Microsoft Entra web app registration. Connect microsoft for read access. Add microsoft_draft, microsoft_send or microsoft_calendar_write to the same account only as needed. Your tenant may require administrative consent.
 
@@ -411,7 +411,7 @@ Use a Microsoft Entra web app registration. Connect microsoft for read access. A
 
 ## notion
 
-Search shared workspace content, query data sources, and create and append notes.
+Search pages, query databases and add notes to shared workspaces.
 
 Connect using a public Notion integration and select the target pages during authorization. Enable Read, Insert and Update content capabilities for that integration.
 
@@ -433,7 +433,7 @@ Connect using a public Notion integration and select the target pages during aut
 
 ## postgresql
 
-Read PostgreSQL tables and views through your PostgREST gateway and submit approved single-row inserts.
+Read tables and views through PostgREST and insert a row with approval.
 
 Enter your PostgREST HTTPS origin with no path. Link a short-lived JWT issued for a dedicated PostgreSQL role with grants only on the tables or views you want to expose. Set up PostgREST to verify the JWT and restrict its exposed schema.
 
@@ -450,7 +450,7 @@ Enter your PostgREST HTTPS origin with no path. Link a short-lived JWT issued fo
 
 ## posthog
 
-Query product analytics, find insights and dashboards, and manage feature flag state.
+Query product analytics, find dashboards and switch feature flags on or off.
 
 Select your PostHog Cloud region and connect a personal API key limited to the intended projects. Grant query, insights, dashboard and feature flag read access, plus feature flag write access if you need to change flag state.
 
@@ -470,7 +470,7 @@ Select your PostHog Cloud region and connect a personal API key limited to the i
 
 ## salesforce
 
-Discover object schemas, query CRM records and synchronize records by external IDs.
+Query CRM records, inspect object fields and sync changes by external ID.
 
 Enter your Salesforce My Domain HTTPS origin. Connect via a Salesforce External Client App with API and refresh token scopes. The user must have API access and permission for selected objects and fields.
 
@@ -491,7 +491,7 @@ Enter your Salesforce My Domain HTTPS origin. Connect via a Salesforce External 
 
 ## sentry
 
-Investigate and triage Sentry issues, error events, and releases.
+Investigate errors and releases, review events and update issue status.
 
 Connect a Sentry bearer token with event:read, project:read, and org:read scopes. Add event:write to update issues. This integration addresses organizations reachable via sentry.io.
 
@@ -512,7 +512,7 @@ Connect a Sentry bearer token with event:read, project:read, and org:read scopes
 
 ## slack
 
-Read conversations, follow threads, send updates, and receive signed Slack message events.
+Read channels and threads, post updates and react to messages.
 
 Register a Slack app with the Runtap redirect URL and connect its bot by OAuth. Approve the requested scopes and invite the bot to your channels. Read channel history and threads in conversations opened directly with the bot. Connect the publishing slot separately for approved changes.
 
@@ -538,7 +538,7 @@ Register a Slack app with the Runtap redirect URL and connect its bot by OAuth. 
 
 ## stripe
 
-Reconcile invoices and payments, investigate disputes and refunds, and maintain billing contacts.
+Review invoices, payments, disputes and refunds. Update billing contacts.
 
 Connect a restricted Stripe key. Start with read access to customers, subscriptions, invoices, payment intents, disputes, refunds and balance. Grant customer write only to edit billing contacts. Start in test mode.
 
@@ -562,7 +562,7 @@ Connect a restricted Stripe key. Start with read access to customers, subscripti
 
 ## supabase
 
-Inspect Supabase Cloud projects, service health, database branches and Edge Function deployments.
+Check project health, create database branches and list Edge Functions.
 
 Connect a Supabase Management API token. Scope it to the organization and projects you need, with read access to projects and Edge Functions. Add branch creation permission only if needed. Create the token in your Supabase account settings.
 
@@ -583,7 +583,7 @@ Connect a Supabase Management API token. Scope it to the organization and projec
 
 ## telegram
 
-Check bot access, inspect chats and membership, and publish approved messages, replies and edits.
+Inspect chats, count members, list admins and send or edit bot messages.
 
 Create a bot with @BotFather and add it to your chat. Connect its token at https://api.telegram.org using the path prefix bot. Telegram requires the token in request URLs, so keep provider logs private. Start a private chat with the bot before messaging.
 
@@ -602,7 +602,7 @@ Create a bot with @BotFather and add it to your chat. Connect its token at https
 
 ## vercel
 
-Find deployments, inspect build events, and approve redeployments or cancellations.
+Inspect deployment logs, redeploy a build or cancel a deployment.
 
 Connect a Vercel access token scoped to the intended team. Use the team ID to select the project context when needed.
 
@@ -625,7 +625,7 @@ Connect a Vercel access token scoped to the intended team. Use the team ID to se
 
 ## zoom
 
-Schedule meetings and review attendance and recording summaries.
+Schedule meetings, check attendance and find recording summaries.
 
 Register a user-managed Zoom OAuth app with the Runtap redirect URL and add its client ID and secret using client_secret_basic authentication. Enable the requested granular scopes. Attendance and cloud recordings require eligible Zoom plans.
 

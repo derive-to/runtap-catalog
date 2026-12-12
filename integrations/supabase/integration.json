@@ -1,12 +1,36 @@
 {
   "id": "supabase",
   "title": "Supabase",
-  "description": "Inspect Supabase Cloud projects, service health, database branches and Edge Function deployments.",
-  "version": "0.1.0",
+  "description": "Check project health, create database branches and list Edge Functions.",
+  "version": "0.1.1",
   "onboarding": "Connect a Supabase Management API token. Scope it to the organization and projects you need, with read access to projects and Edge Functions. Add branch creation permission only if needed. Create the token in your Supabase account settings.",
   "docs": [
     "https://supabase.com/docs/reference/api/introduction",
     "https://api.supabase.com/api/v1/",
     "https://supabase.com/docs/reference/api/v1-list-all-branches"
-  ]
+  ],
+  "capabilities": [
+    "create_branch",
+    "get_branch",
+    "get_project",
+    "get_project_health",
+    "list_branches",
+    "list_edge_functions",
+    "list_organizations",
+    "list_projects"
+  ],
+  "icon": {
+    "width": 256,
+    "height": 263,
+    "paths": [
+      {
+        "fill": "#249361",
+        "d": "M149.602 258.579c-6.718 8.46-20.338 3.824-20.5-6.977l-2.367-157.984h106.229c19.24 0 29.971 22.223 18.007 37.292z"
+      },
+      {
+        "fill": "#3ecf8e",
+        "d": "M106.399 4.37c6.717-8.461 20.338-3.826 20.5 6.976l1.037 157.984H23.037c-19.241 0-29.973-22.223-18.008-37.292z"
+      }
+    ]
+  }
 }

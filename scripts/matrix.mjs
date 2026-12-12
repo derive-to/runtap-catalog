@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 
@@ -6,10 +6,14 @@ const directory = process.argv[2];
 if (!directory) throw new Error("Provide the evidence directory from a passing npm run verify.");
 const manifests = JSON.parse(await readFile(join(directory,"manifests.json"),"utf8"));
 const calls = new Set((await readFile(join(directory,"contracts"),"utf8")).trim().split("\n"));
+const integrations = await readdir("integrations", { withFileTypes: true });
+assert.deepEqual(Object.keys(manifests).sort(), integrations.filter(d => d.isDirectory()).map(d => d.name).sort(),
+  "Inspect every integration before generating the matrix.");
 const summary = [], sections = [];
 let tools = 0, reviewed = 0, exercised = 0;
 for (const [id,manifest] of Object.entries(manifests)) {
   const meta = JSON.parse(await readFile("integrations/"+id+"/integration.json","utf8"));
+  assert.deepEqual(meta.capabilities, manifest.tools.map(tool => tool.name).sort(), id + " must list its inspected tools");
   const writes = manifest.tools.filter(tool=>tool.approval).length;
   const direct = manifest.tools.filter(tool=>calls.has(id+"."+tool.name));
   assert.ok(direct.length,id+" needs a successful provider contract");

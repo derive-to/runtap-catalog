@@ -13,6 +13,8 @@ for (const entry of await readdir(directory,{withFileTypes:true})) {
     assert.ok(meta.docs.length && meta.docs.every(url=>new URL(url).protocol==="https:"));
     const {app} = await fixture(new URL("test.mjs",root),()=>assert.fail("Unexpected provider request"));
     assert.ok(Object.keys(app.tools).length);
+    assert.deepEqual(meta.capabilities, Object.keys(app.tools).sort());
+    assert.ok(meta.icon?.paths.length);
     if (process.env.RUNTAP_TOOL_LIST) {
       await appendFile(process.env.RUNTAP_TOOL_LIST,Object.keys(app.tools).map(name=>entry.name+"."+name+"\n").join(""));
     }

@@ -175,3 +175,24 @@ The catalog reserves `ledger` for the offline example. Use a lowercase ID starti
 with a letter, followed by up to 63 lowercase letters, digits or hyphens.
 Use a three-part numeric version. Keep upstream API links in `docs` in the
 integration metadata for maintainers. The installer shows the onboarding text.
+
+## Help people find your integration
+
+Write the description around a task someone can finish, such as finding a
+failed build or appending a spreadsheet row. Keep account setup in
+`onboarding`. Two optional fields in `integration.json` help clients show the
+integration before installation.
+
+- `capabilities` lists the exact tool names without the app prefix, in sorted
+  order. For the starter, use `["summarize_incidents"]`. The catalog tests and
+  verification matrix compare this list with actual tools. The names describe
+  the integration and never grant access.
+- `icon` contains integer `width` and `height` between 1 and 512 and an array
+  of up to eight `paths`. Each path contains a solid `fill` such as
+  `"#2166ff"` and SVG path data in `d` starting with a move command. Use only
+  coordinates and path commands, with a limit of 8 KiB per path and 16 KiB
+  per icon. See [icon sources](icons.md) and
+  [the GitHub entry](../integrations/github/integration.json).
+
+Bump the integration version when changing either field. Run `npm run build`
+and check the resulting entry in `dist/index.json` before publishing.

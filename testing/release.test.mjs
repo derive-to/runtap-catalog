@@ -172,3 +172,31 @@ test("rejects a partial merge that would leave a carried app older than its rele
   const manifest = JSON.parse(await readFile(join(output, "release-manifest.json"), "utf8"));
   assert.deepEqual(manifest.releases.map(({ app }) => app), updated);
 });
+
+test("publishes only bounded path data and unique tool names for discovery", async t => {
+  const { root, temp, meta, app } = await sampleCatalog(t);
+  const path = { fill: "#1d5ccd", d: "M0 0L24 0L24 24Z" };
+  const icon = { width: 24, height: 24, paths: [path] };
+  await app("sample", { icon, capabilities: ["read"] });
+  const publishSample = () => publish(root, join(temp, "out"));
+  const [entry] = await publishSample();
+  assert.deepEqual(entry.icon, icon);
+  assert.deepEqual(entry.capabilities, ["read"]);
+  const long = { ...path, d: "M0 0" + "L1 2".repeat(1500) };
+  for (const invalid of [
+    null, "<svg/>", { ...icon, width: 0 }, { ...icon, height: 513 }, { ...icon, width: 1.5 },
+    { ...icon, style: "display:none" }, { ...icon, paths: [] }, { ...icon, paths: Array(9).fill(path) },
+    { ...icon, paths: [{ ...path, d: 'M0 0"><script/>' }] },
+    { ...icon, paths: [{ ...path, fill: "url(https://example.com)" }] },
+    { ...icon, paths: [{ ...path, transform: "scale(2)" }] },
+    { ...icon, paths: [{ ...path, d: long.d + long.d }] }, { ...icon, paths: [long, long, long] },
+  ]) {
+    await meta("sample", { icon: invalid });
+    await assert.rejects(publishSample(), /invalid icon/);
+  }
+  for (const capabilities of [null, "read", [1], ["read","read"], ["read me"], [""], ["a".repeat(129)],
+    Array.from({ length: 129 }, (_, i) => "read" + i)]) {
+    await meta("sample", { capabilities });
+    await assert.rejects(publishSample(), /invalid capabilities/);
+  }
+});
