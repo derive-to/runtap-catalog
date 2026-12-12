@@ -1,0 +1,8 @@
+{
+  "id": "telegram",
+  "title": "Telegram",
+  "description": "Check bot access, inspect chats and membership, and publish approved messages, replies and edits.",
+  "version": "0.1.0",
+  "onboarding": "Create a bot with @BotFather and add it to your chat. Connect its token at https://api.telegram.org using the path prefix bot. Telegram requires the token in request URLs, so keep provider logs private. Start a private chat with the bot before messaging.",
+  "docs": ["https://core.telegram.org/bots/api", "https://core.telegram.org/bots/faq"]
+}

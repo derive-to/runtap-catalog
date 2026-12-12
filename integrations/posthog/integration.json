@@ -1,0 +1,13 @@
+{
+  "id": "posthog",
+  "title": "PostHog",
+  "description": "Query product analytics, find insights and dashboards, and manage feature flag state.",
+  "version": "0.1.0",
+  "configuration": {"label":"PostHog region","choices":["https://us.posthog.com","https://eu.posthog.com"]},
+  "onboarding": "Select your PostHog Cloud region and connect a personal API key limited to the intended projects. Grant query, insights, dashboard and feature flag read access, plus feature flag write access if you need to change flag state.",
+  "docs": [
+    "https://posthog.com/docs/api",
+    "https://posthog.com/docs/api/scopes",
+    "https://posthog.com/docs/sql"
+  ]
+}

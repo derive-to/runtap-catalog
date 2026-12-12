@@ -1,0 +1,8 @@
+{
+  "id":"stripe",
+  "version":"0.1.0",
+  "title":"Stripe",
+  "description":"Reconcile invoices and payments, investigate disputes and refunds, and maintain billing contacts.",
+  "onboarding":"Connect a restricted Stripe key. Start with read access to customers, subscriptions, invoices, payment intents, disputes, refunds and balance. Grant customer write only to edit billing contacts. Start in test mode.",
+  "docs":["https://docs.stripe.com/api","https://docs.stripe.com/api/pagination","https://github.com/stripe/openapi"]
+}

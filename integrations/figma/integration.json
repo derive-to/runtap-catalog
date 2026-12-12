@@ -1,0 +1,13 @@
+{
+  "id": "figma",
+  "title": "Figma",
+  "description": "Inspect designs and folders, render layer previews, and review files through comments.",
+  "version": "0.1.0",
+  "onboarding": "Configure a private Figma OAuth app (public apps cannot request folders:read) with the Runtap redirect URL. Add its client ID and secret using client_secret_basic authentication. Connect a Figma user with access to the files and folders you want to inspect.",
+  "docs": [
+    "https://developers.figma.com/docs/rest-api/oauth-apps/",
+    "https://developers.figma.com/docs/rest-api/scopes/",
+    "https://github.com/figma/rest-api-spec",
+    "https://developers.figma.com/docs/figma-mcp-server/"
+  ]
+}

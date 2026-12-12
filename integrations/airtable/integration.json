@@ -1,0 +1,12 @@
+{
+  "id": "airtable",
+  "title": "Airtable",
+  "description": "Discover base schemas and read, create or update records.",
+  "version": "0.1.0",
+  "onboarding": "Register an Airtable OAuth integration with the Runtap redirect URL, add its credentials, and grant access to your chosen bases. Enable schema.bases:read, data.records:read, and data.records:write. Connect the publishing slot separately for approved changes.",
+  "docs": [
+    "https://airtable.com/developers/web/api/introduction",
+    "https://airtable.com/developers/web/api/oauth-reference",
+    "https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-server"
+  ]
+}

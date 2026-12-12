@@ -1,0 +1,11 @@
+{
+  "id": "google-calendar",
+  "title": "Google Calendar",
+  "description": "Find meetings and availability, synchronize calendars, and manage invitations.",
+  "version": "0.1.0",
+  "onboarding": "Use a Google OAuth web client with Calendar API enabled. Connect google to read calendars, events and availability. Add google_write for event changes and invitations.",
+  "docs": [
+    "https://developers.google.com/workspace/calendar/api/v3/reference",
+    "https://developers.google.com/workspace/calendar/api/guides/sync"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "supabase",
+  "title": "Supabase",
+  "description": "Inspect Supabase Cloud projects, service health, database branches and Edge Function deployments.",
+  "version": "0.1.0",
+  "onboarding": "Connect a Supabase Management API token. Scope it to the organization and projects you need, with read access to projects and Edge Functions. Add branch creation permission only if needed. Create the token in your Supabase account settings.",
+  "docs": [
+    "https://supabase.com/docs/reference/api/introduction",
+    "https://api.supabase.com/api/v1/",
+    "https://supabase.com/docs/reference/api/v1-list-all-branches"
+  ]
+}

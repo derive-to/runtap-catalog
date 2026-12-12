@@ -1,0 +1,8 @@
+{
+  "id": "hetzner",
+  "title": "Hetzner Cloud",
+  "description": "Inventory cloud servers, storage and load balancers, and manage snapshots and server power.",
+  "version": "0.1.0",
+  "onboarding": "Connect a project-specific Hetzner Cloud API token. Use a read-only token for inventory or grant read-write access for snapshots and power actions.",
+  "docs": ["https://docs.hetzner.cloud/reference/cloud"]
+}

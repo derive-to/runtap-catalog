@@ -1,0 +1,14 @@
+{
+  "id": "github",
+  "title": "GitHub",
+  "description": "Review pull requests and Actions runs, triage issues, and receive repository events.",
+  "version": "0.1.1",
+  "onboarding": "Connect a fine-grained GitHub personal access token. Select the repositories you will work in and grant read access to Issues, Pull requests and Actions. Grant Issues write only when you need to open issues or post comments. Configure a signed webhook under Runs for repository events.",
+  "docs": [
+    "https://docs.github.com/en/rest",
+    "https://github.com/github/rest-api-description",
+    "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries",
+    "https://github.com/github/github-mcp-server",
+    "https://docs.github.com/en/rest/actions/workflow-jobs"
+  ]
+}

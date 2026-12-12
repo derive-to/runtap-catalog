@@ -1,0 +1,11 @@
+{
+  "id": "hubspot",
+  "title": "HubSpot",
+  "description": "Find and update CRM contacts, companies and deals and inspect pipeline stages.",
+  "version": "0.1.0",
+  "onboarding": "Connect an authorized HubSpot account using an OAuth app granted read and write scopes for contacts, companies and deals. Connect the publishing slot separately for approved changes.",
+  "docs": [
+    "https://developers.hubspot.com/docs/api-reference/latest/overview",
+    "https://developers.hubspot.com/blog/date-based-api-versioning-migration-playbook"
+  ]
+}

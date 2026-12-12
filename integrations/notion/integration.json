@@ -1,0 +1,12 @@
+{
+  "id": "notion",
+  "title": "Notion",
+  "description": "Search shared workspace content, query data sources, and create and append notes.",
+  "version": "0.1.0",
+  "onboarding": "Connect using a public Notion integration and select the target pages during authorization. Enable Read, Insert and Update content capabilities for that integration.",
+  "docs": [
+    "https://developers.notion.com/reference/intro",
+    "https://developers.notion.com/docs/upgrade-guide-2025-09-03",
+    "https://developers.notion.com/docs/authorization"
+  ]
+}

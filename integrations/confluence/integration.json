@@ -1,0 +1,12 @@
+{
+  "id": "confluence",
+  "title": "Confluence",
+  "description": "Find and publish pages and search Confluence Cloud content.",
+  "version": "0.1.0",
+  "onboarding": "Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Confluence and User Identity API permissions and the Runtap redirect URL. Connect your Atlassian account and run list_sites. Add publishing access only when you need to make changes.",
+  "docs": [
+    "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
+    "https://developer.atlassian.com/cloud/confluence/rest/v2/",
+    "https://developer.atlassian.com/cloud/confluence/advanced-searching-using-cql/"
+  ]
+}

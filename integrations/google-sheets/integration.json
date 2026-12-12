@@ -1,0 +1,11 @@
+{
+  "id": "google-sheets",
+  "title": "Google Sheets",
+  "description": "Read, append and update tabular reports and manage workbook tabs.",
+  "version": "0.1.0",
+  "onboarding": "Use a Google OAuth web client with Sheets API enabled. Connect google to read spreadsheets and reports. Add google_write to create workbooks or edit sheets.",
+  "docs": [
+    "https://developers.google.com/workspace/sheets/api/reference/rest",
+    "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append"
+  ]
+}

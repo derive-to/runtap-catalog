@@ -1,0 +1,177 @@
+# Build and publish a Runtap integration
+
+Use Node.js 24 and npm. Create an integration in a new directory outside the
+catalog checkout.
+
+```sh
+npm run create -- helpdesk-status ../helpdesk-status
+cd ../helpdesk-status
+npm install
+npm run check
+npm test
+npm run build
+```
+
+The test calls a typed tool and checks the result. The build prints the app ID,
+release, byte size, and digest. Keep the project's scripts and `vendor/` SDK
+archive when you move it to its own repository. Commit the lockfile created by
+`npm install` and use `npm ci` for subsequent installs.
+
+## Author a tool
+
+Edit `integrations/helpdesk-status/app.ts`. Import `defineApp` from
+`@runtap/sdk` and default-export the declaration. Give each tool a description
+and an input schema. The SDK infers tool arguments from that schema. Return
+JSON results with the identifiers and continuation cursors that callers need.
+
+The starter summarizes incident counts offline. To use an authenticated API,
+declare its HTTPS origin and account scope in `accounts`, then use
+`ctx.account("slot").fetch`. Use `publicOrigins` and `ctx.http.fetch` for
+requests that require no credentials. Check the broker response's status
+before reading its JSON. Use `readOnly: true` for reads and `approval: true`
+for writes that should pause for review.
+
+Extend the fixture test beside the app. Supply a fake response through the
+context's broker and assert the request's method, path, and body as well as the
+result. Keep actual credentials in Runtap accounts. See the [GitHub app](../integrations/github/app.ts)
+and [its fixture tests](../integrations/github/test.mjs) for public requests,
+account-bound requests, and an approved write.
+
+## Test a tool that reads from an account
+
+To adapt the starter to a helpdesk API, add an `accounts` property alongside
+`tools` in `defineApp`.
+
+```ts
+accounts: {
+  helpdesk: { scope: "personal", origin: "https://api.example.com" },
+},
+```
+
+In `summarize_incidents`, replace `input` and `run` so the counts come from
+the helpdesk account. The provider here is an example, so use a fixture response.
+
+```ts
+input: { type: "object", properties: {}, additionalProperties: false },
+async run(context) {
+  const response = await context.account("helpdesk").fetch("https://api.example.com/status");
+  if (!response.ok) throw new Error("Status API returned HTTP " + response.status);
+  const { open, resolved } = await response.json() as { open: number; resolved: number };
+  if (!Number.isSafeInteger(open) || open < 0 || !Number.isSafeInteger(resolved) || resolved < 0) {
+    throw new Error("Status API returned invalid incident counts.");
+  }
+  return { total: open + resolved, text: open + " open, " + resolved + " resolved" };
+},
+```
+
+In the starter test, replace the final assertion with this fixture and the
+assertions below it. The test verifies that the handler reads the expected
+URL through the expected slot.
+
+```js
+let requests = 0;
+const context = {
+  account(slot) {
+    assert.equal(slot, "helpdesk");
+    return {
+      async fetch(url, options) {
+        assert.equal(url, "https://api.example.com/status");
+        assert.equal(options?.method ?? "GET", "GET");
+        requests += 1;
+        return Response.json({ open: 3, resolved: 8 });
+      },
+    };
+  },
+};
+assert.deepEqual(await result.default.tools.summarize_incidents.run(context, {}), {
+  total: 11,
+  text: "3 open, 8 resolved",
+});
+assert.equal(requests, 1);
+```
+
+Run `npm run check` and `npm test`.
+
+## Publish and install
+
+Set the version, description, and setup instructions in `integration.json`.
+Run `npm run check` and `npm test`. Prepare a first release.
+
+```sh
+npm run release -- --initial --id first --output dist/first-release
+```
+
+Extract `dist/first-release/catalog-first.tar.gz` and serve the files at a
+public HTTPS origin. Open **Catalog → Custom catalog** in Runtap and load the
+direct `index.json` URL without a query string. Review and install the app.
+Connect any required accounts in **Access**. Run the tool from **Tools** or
+grant it to an agent under **Connection**.
+
+To update the app, increment the version in `integration.json` and prepare a
+new release against the previous manifest. Its version check covers both
+metadata and compiled app content.
+
+```sh
+npm run release -- --baseline dist/first-release/release-manifest.json \
+  --id second --output dist/second-release
+```
+
+Upload the new app files before replacing the index at the same feed URL.
+Keep earlier app files and store the latest release manifest with your release
+artifacts so it survives a fresh checkout. In Runtap, review the update and any
+added permissions before activating it.
+
+## Verify the publishing path
+
+Run this test in the catalog checkout. It creates a separate project, installs
+its pinned direct dependencies from the local npm cache, and verifies a build,
+first archive, and versioned update. The [fixture daemon](../journeys/README.md)
+also verifies installation, an MCP call, a reviewed permission change, and removal.
+
+```sh
+node --test testing/developer.test.mjs
+```
+
+## Installing against a tenant
+
+For one fixed service, declare its exact HTTPS origin directly. For a service with
+a different origin per installation, use the literal string
+`https://tenant.invalid` once as the app's origin constant. Use that constant
+for the account declaration and all request paths. In the integration metadata
+choose exactly one of these forms.
+
+```json
+{"configuration":{"label":"Organization","suffix":".example.org"}}
+```
+
+```json
+{"configuration":{"label":"Region","choices":["https://us.example.org","https://eu.example.org"]}}
+```
+
+```json
+{"configuration":{"label":"Service origin","custom":true}}
+```
+
+Use a suffix or a fixed choice whenever possible. A custom origin is for an
+operator-controlled endpoint such as PostgREST. Only HTTPS domain origins with no
+credentials, path, query, port or fragment are accepted. Private destinations
+remain blocked by the broker. The publisher checks the marker and configuration.
+After verifying downloaded bytes, Runtap substitutes every occurrence of the marker
+in the compiled entry file. Never use it in unrelated strings. The user reviews
+the resulting build, including the actual origin. Changing the origin requires
+another installation.
+
+## Account boundaries
+
+Use the default bearer header for access tokens. For a bot header, declare
+`authorization: "Bot"`. A service using an initial path segment such as
+`/bot<TOKEN>/getMe` can declare `authorization: "path:bot"`. The operator must
+save a separate account with that exact prefix. Call `/getMe` without any token.
+Do not log credential-bearing URLs. Neither form gives app code the token.
+Keep read and write scopes separate where the provider allows it. Check the
+Google and Atlassian helpers for shared identities with independent grants.
+
+The catalog reserves `ledger` for the offline example. Use a lowercase ID starting
+with a letter, followed by up to 63 lowercase letters, digits or hyphens.
+Use a three-part numeric version. Keep upstream API links in `docs` in the
+integration metadata for maintainers. The installer shows the onboarding text.

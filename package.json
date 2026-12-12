@@ -1,0 +1,25 @@
+{
+  "name": "runtap-catalog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "create": "node scripts/create.mjs",
+    "verify": "npm run check && node testing/contracts.mjs integrations/*/test.mjs testing/*.test.mjs journeys/*.test.mjs",
+    "check": "tsc --noEmit",
+    "test": "node testing/contracts.mjs integrations/*/test.mjs testing/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "release": "node scripts/release.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "@runtap/sdk": "file:vendor/runtap-sdk-0.1.0.tgz",
+    "ajv": "8.17.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "typescript": "6.0.3"
+  }
+}

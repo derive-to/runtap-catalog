@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { publish } from "../scripts/build.mjs";
+import { feed, providers } from "./provider.mjs";
+import { browserJson, cleanup, daemon } from "./runtime.mjs";
+
+test("the entire feed is searchable and every release can be inspected without installing", {timeout: 180000}, async t => {
+  const directory = await mkdtemp(join(tmpdir(),"rt-feed-"));
+  const catalog = join(directory,"catalog");
+  let host, provider, browser;
+  try {
+    const apps = await publish(fileURLToPath(new URL("../integrations",import.meta.url)),catalog);
+    provider = await providers(directory,catalog);
+    host = await daemon(directory,provider);
+    browser = await chromium.launch({executablePath:process.env.RUNTAP_BROWSER_EXECUTABLE});
+    const page = await browser.newPage();
+    page.setDefaultTimeout(10000);
+    await page.goto(host.pairing);
+    await page.getByRole("link",{name:"Catalog",exact:true}).click();
+    await page.getByText("Custom catalog",{exact:true}).click();
+    await page.getByLabel("Custom catalog URL").fill(feed);
+    await page.getByRole("button",{name:"Load catalog"}).click();
+    await page.getByRole("button",{name:"Install GitHub",exact:true}).waitFor();
+    assert.equal(await page.locator("#catalog-list li").count(),apps.length);
+    const evidence = process.env.RUNTAP_EVIDENCE;
+    if (evidence) await page.screenshot({path:join(evidence,"browse.png")});
+    await page.getByLabel("Search catalog").fill("GitHub");
+    const inspect = page.waitForResponse(response =>
+      new URL(response.url()).pathname === "/api/catalog/inspect" && response.request().method() === "POST",
+      {timeout:30000});
+    await page.getByRole("button",{name:"Install GitHub",exact:true}).click();
+    const manifestResponse = await inspect;
+    assert.ok(manifestResponse.ok(),await manifestResponse.text());
+    await page.getByRole("button",{name:"Install app",exact:true}).waitFor();
+    if (evidence) await page.screenshot({path:join(evidence,"permissions.png"),fullPage:true});
+    await page.setViewportSize({width:390,height:844});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (evidence) await page.screenshot({path:join(evidence,"mobile.png")});
+    const entries = await browserJson(page,host.origin,"/api/catalog?"+new URLSearchParams({feed}));
+    const checked = {};
+    for (const {id,index_digest,configuration} of entries) {
+      const origin = configuration && (configuration.choices?.[0] ?? "https://team"+(configuration.suffix ?? ".example.org"));
+      const manifest = await browserJson(page,host.origin,"/api/catalog/inspect","POST",{feed,id,entry:id,index_digest,origin});
+      assert.ok(manifest.tools.length, id);
+      checked[id] = manifest;
+    }
+    assert.deepEqual(Object.keys(checked).sort(),apps.map(app=>app.id).sort());
+    assert.deepEqual(await browserJson(page,host.origin,"/api/apps"),[]);
+    if (evidence) await writeFile(join(evidence,"manifests.json"),JSON.stringify(checked,null,2));
+    t.diagnostic("Inspected "+entries.length+" releases without creating an app.");
+  } finally {
+    await cleanup(directory,{browser,host,provider});
+  }
+});

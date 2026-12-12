@@ -1,0 +1,13 @@
+{
+  "id": "gitlab",
+  "title": "GitLab",
+  "description": "Work with GitLab.com projects, issues, merge requests, CI pipelines and releases.",
+  "version": "0.1.0",
+  "onboarding": "Connect a GitLab.com personal access token. Use read_api for read-only access or api when you need to create issues or post comments. For repo-scoped automation, use a project access token when your GitLab plan supports it.",
+  "docs": [
+    "https://docs.gitlab.com/api/rest/",
+    "https://docs.gitlab.com/api/rest/authentication/",
+    "https://docs.gitlab.com/api/openapi/",
+    "https://docs.gitlab.com/user/model_context_protocol/mcp_server/"
+  ]
+}

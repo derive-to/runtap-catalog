@@ -1,0 +1,12 @@
+{
+  "id": "salesforce",
+  "title": "Salesforce",
+  "description": "Discover object schemas, query CRM records and synchronize records by external IDs.",
+  "version": "0.1.0",
+  "configuration": {"label":"Salesforce org origin","suffix":".my.salesforce.com"},
+  "onboarding": "Enter your Salesforce My Domain HTTPS origin. Connect via a Salesforce External Client App with API and refresh token scopes. The user must have API access and permission for selected objects and fields.",
+  "docs": [
+    "https://developer.salesforce.com/docs/platform/api-rest/overview",
+    "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-upsert-patch.html"
+  ]
+}

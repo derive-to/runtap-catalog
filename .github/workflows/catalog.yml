@@ -1,0 +1,67 @@
+name: Catalog
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Commit SHA to compare against
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Verify release versions and assemble archives
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha }}
+          PUBLISHED_MANIFEST: ${{ vars.CATALOG_RELEASE_MANIFEST_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$BASE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            base="$RUNNER_TEMP/catalog-base"
+            git worktree add --detach "$base" "$BASE_SHA"
+            trap 'git worktree remove --force "$base"' EXIT
+            (cd "$base" && npm ci && npm run build)
+            if [[ ! -f "$base/dist/release-manifest.json" ]]; then
+              echo "The comparison commit did not produce a release manifest. Choose a commit from this release line." >&2
+              exit 1
+            fi
+            args+=(--baseline "$base/dist/release-manifest.json")
+          elif [[ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            echo "Invalid or missing comparison commit." >&2
+            exit 1
+          fi
+          if [[ -n "$PUBLISHED_MANIFEST" ]]; then
+            manifest="$RUNNER_TEMP/published-catalog.json"
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+              --max-filesize 2097152 --max-time 30 --output "$manifest" -- "$PUBLISHED_MANIFEST"
+            args+=(--baseline "$manifest")
+          fi
+          if (( ${#args[@]} == 0 )); then args+=(--initial); fi
+          node scripts/release.mjs --id "$GITHUB_SHA" --output "$RUNNER_TEMP/catalog-release" "${args[@]}"
+          (cd "$RUNNER_TEMP/catalog-release" && sha256sum --check SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: catalog-${{ github.sha }}
+          path: ${{ runner.temp }}/catalog-release/
+          if-no-files-found: error

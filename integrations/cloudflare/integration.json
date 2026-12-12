@@ -1,0 +1,12 @@
+{
+  "id": "cloudflare",
+  "title": "Cloudflare",
+  "description": "Inspect zones and Pages deployments, update DNS, and purge selected cached assets.",
+  "version": "0.1.0",
+  "onboarding": "Connect a Cloudflare API token limited to the intended accounts and zones. Grant Zone Read, DNS Read or Write, Cache Purge, and Pages Read only as needed.",
+  "docs": [
+    "https://developers.cloudflare.com/api/",
+    "https://developers.cloudflare.com/api/dns/records/methods/edit/",
+    "https://developers.cloudflare.com/cache/how-to/purge-cache/"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "discord",
+  "title": "Discord",
+  "description": "Read server conversations and post or edit approved bot messages.",
+  "version": "0.1.0",
+  "onboarding": "Create a Discord app and add its bot to a server. Grant View Channel, Read Message History and Send Messages where needed, and enable the Message Content privileged intent if your bot is eligible. Paste the raw bot token into the app account.",
+  "docs": [
+    "https://docs.discord.com/developers/reference",
+    "https://docs.discord.com/developers/resources/message",
+    "https://github.com/discord/discord-api-spec"
+  ]
+}

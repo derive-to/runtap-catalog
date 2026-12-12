@@ -1,0 +1,12 @@
+{
+  "id": "microsoft-365",
+  "title": "Microsoft 365",
+  "description": "Work with Outlook mail and calendars and find files in OneDrive through Microsoft Graph.",
+  "version": "0.1.0",
+  "onboarding": "Use a Microsoft Entra web app registration. Connect microsoft for read access. Add microsoft_draft, microsoft_send or microsoft_calendar_write to the same account only as needed. Your tenant may require administrative consent.",
+  "docs": [
+    "https://learn.microsoft.com/en-us/graph/overview",
+    "https://learn.microsoft.com/en-us/graph/paging",
+    "https://learn.microsoft.com/en-us/graph/permissions-reference"
+  ]
+}

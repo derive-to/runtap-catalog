@@ -1,0 +1,12 @@
+{
+  "id": "google-drive",
+  "title": "Google Drive",
+  "description": "Find, export and organize files in personal and shared drives, and read incremental changes.",
+  "version": "0.1.0",
+  "onboarding": "Use a Google OAuth web client with Drive API enabled. Connect google to read personal or shared drives. Add google_write to create folders and move or trash files.",
+  "docs": [
+    "https://developers.google.com/workspace/drive/api/reference/rest/v3",
+    "https://developers.google.com/workspace/drive/api/guides/manage-changes",
+    "https://developers.google.com/workspace/drive/api/guides/ref-export-formats"
+  ]
+}

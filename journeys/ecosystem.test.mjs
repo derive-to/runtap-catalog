@@ -1,0 +1,326 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { setTimeout as sleep } from "node:timers/promises";
+import { chromium } from "playwright";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { publish } from "../scripts/build.mjs";
+import { feed, providers } from "./provider.mjs";
+import { browserJson, cleanup, daemon, mcp, until } from "./runtime.mjs";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const integrations = [
+  ["github", "GitHub"], ["linear", "Linear"], ["slack", "Slack"], ["sentry", "Sentry"],
+  ["google-calendar", "Google Calendar"], ["gmail", "Gmail"], ["notion", "Notion"], ["google-sheets", "Google Sheets"],
+  ["microsoft-365", "Microsoft 365"],
+];
+const tools = [
+  "github.get_issue", "linear.create_issue", "slack.post_message",
+  "google-calendar.list_events", "gmail.create_draft", "gmail.send_draft", "notion.create_page",
+  "sentry.get_issue", "github.create_issue", "google-sheets.read_report", "gmail.get_profile", "microsoft-365.send_message", "microsoft-365.get_profile", "slack.list_conversations", "linear.search_issues",
+  "github.get_pull_request", "github.list_workflow_runs", "github.list_workflow_jobs",
+];
+
+async function install(page, origin, id, label, throughUi) {
+  if (throughUi) {
+    await page.goto(origin + "/catalog");
+    await page.getByText("Custom catalog", { exact: true }).click();
+    await page.getByLabel("Custom catalog URL").fill(feed);
+    await page.getByRole("button", { name: "Load catalog", exact: true }).click();
+    const inspect = page.waitForResponse(response =>
+      new URL(response.url()).pathname === "/api/catalog/inspect" && response.request().method() === "POST",
+      {timeout:30000});
+    await page.getByRole("button", { name: "Install " + label, exact: true }).click();
+    const manifestResponse = await inspect;
+    assert.ok(manifestResponse.ok(),await manifestResponse.text());
+    await page.getByRole("button", { name: "Install app", exact: true }).click();
+    await page.waitForURL(address => address.pathname === "/apps" && address.searchParams.get("app") === id);
+    await page.getByRole("heading", { name: label, exact: true }).waitFor();
+    return;
+  }
+  const entries = await browserJson(page, origin, "/api/catalog?" + new URLSearchParams({ feed }));
+  const entry = entries.find(entry => entry.id === id);
+  assert.ok(entry?.index_digest, "Integration has a published catalog digest: " + id);
+  const selection = {
+    id, entry: id, index_digest: entry.index_digest, feed,
+  };
+  const { reviewed } = await browserJson(page, origin, "/api/catalog/inspect", "POST", selection);
+  await browserJson(page, origin, "/api/catalog/install", "POST", { ...selection, reviewed });
+}
+
+async function connectToken(page, origin, id, apiOrigin) {
+  const account = await browserJson(page, origin, "/api/accounts", "POST", {
+    label: id + " fixture", origin: apiOrigin, token: "fixture-" + id,
+  });
+  const app = "/api/apps/" + id + "/accounts/" + id;
+  await browserJson(page, origin, app, "PUT", { account: account.id });
+}
+
+async function connectOAuth(page, origin, app, slot, species, label, accountId) {
+  const path = "/api/apps/" + app + "/accounts/" + slot + "/authorize";
+  const { version, configuration } = await browserJson(page, origin, path);
+  assert.match(version, /^[a-f0-9]{64}$/);
+  assert.match(configuration, /^[a-f0-9]{64}$/);
+  const { authorization_url } = await browserJson(page, origin, path, "POST", {
+    version, configuration,
+    ...(accountId ? { account_id: accountId } : { label }),
+    client: {
+      client_id: "journey-" + species, client_secret: "fixture-secret",
+      authentication: species === "notion" ? "client_secret_basic" : "client_secret_post",
+    },
+  });
+  await page.goto(authorization_url);
+  await page.getByText("Your account is connected.", { exact: true }).waitFor();
+  const accounts = await browserJson(page, origin, "/api/accounts");
+  const account = accounts.find(account => account.label === label);
+  assert.ok(account?.id, "OAuth callback saved " + label);
+  if (accountId) assert.equal(account.id, accountId);
+  return account;
+}
+
+async function runProgram(client, page, provider, names, code, approvals) {
+  const count = tool => provider.writes.filter(write => write.tool === tool).length;
+  const expected = new Map(approvals.map(([tool]) => [tool, count(tool)]));
+  let receipt = await mcp(client, "__runtap.execute", { tools: names, code });
+  const id = receipt.program_id;
+  assert.ok(id);
+  for (const [tool, input, edit] of approvals) {
+    assert.equal(receipt.status, "approval_required", JSON.stringify(receipt));
+    const { approval_id, approval_url } = receipt.approval;
+    const before = expected.get(tool);
+    await page.goto(approval_url);
+    const item = page.locator("#approval-" + approval_id);
+    const proposal = item.getByRole("textbox", { name: "Input for " + tool, exact: true });
+    const data = JSON.parse(await proposal.inputValue());
+    for (const [key, expected] of Object.entries(input)) {
+      if (typeof expected === "string" && !edit) assert.ok(data[key].includes(expected), JSON.stringify(data));
+      else assert.deepEqual(data[key], expected);
+    }
+    if (edit) await proposal.fill(JSON.stringify({ ...data, ...edit }));
+    assert.equal(count(tool), before, "Approval gates the provider write");
+    await item.getByRole("button", { name: "Approve call", exact: true }).click();
+    receipt = await until(async () => {
+      await sleep(250);
+      return mcp(client, "__runtap.resume", { id });
+    }, value => value.status !== "running" && value.approval?.approval_id !== approval_id, "program continuation");
+    assert.equal(count(tool), before + 1);
+    expected.set(tool, before + 1);
+  }
+  assert.equal(receipt.status, "completed", JSON.stringify(receipt));
+  return receipt.result;
+}
+
+test("published catalog workflows cross providers through MCP, Chromium and scheduled runs", { timeout: 240000 }, async t => {
+  assert.ok(process.env.RUNTAP_FIXTURE_BIN, "Set RUNTAP_FIXTURE_BIN to the platform's catalog fixture test executable");
+  assert.ok(process.env.RUNTAP_RUNNER_ASSETS, "Set RUNTAP_RUNNER_ASSETS to the verified runner asset directory");
+  const directory = await mkdtemp(join(tmpdir(), "runtap-catalog-journey-"));
+  const catalog = join(directory, "catalog");
+  let provider, host, browser, client;
+  try {
+    await publish(join(root, "integrations"), catalog, integrations.map(([id]) => id));
+    provider = await providers(directory, catalog);
+    host = await daemon(directory, provider);
+    const { origin } = host;
+    browser = await chromium.launch({ executablePath: process.env.RUNTAP_BROWSER_EXECUTABLE });
+    const page = await browser.newPage();
+    page.setDefaultTimeout(15000);
+    await page.route(url => provider.hosts.includes(url.hostname), async route => {
+      try {
+        await route.fulfill({ status: 302, headers: { location: provider.authorize(route.request().url()) } });
+      } catch (error) {
+        provider.problems.push(error);
+        await route.abort();
+      }
+    });
+    await page.goto(host.pairing);
+    await page.getByRole("link", { name: "Catalog", exact: true }).waitFor();
+    for (const [id, label] of integrations) await install(page, origin, id, label, id === "github");
+    await connectToken(page, origin, "github", "https://api.github.com");
+    await connectToken(page, origin, "sentry", "https://sentry.io");
+    await connectOAuth(page, origin, "linear", "linear", "linear", "Linear fixture");
+    await connectOAuth(page, origin, "linear", "publishing", "linear", "Linear publishing");
+    const slack = await connectOAuth(page, origin, "slack", "slack", "slack", "Slack fixture");
+    const publishing = await connectOAuth(page, origin, "slack", "publishing", "slack", slack.label, slack.id);
+    assert.equal(publishing.grants.length, 2);
+    const google = await connectOAuth(page, origin, "google-calendar", "google", "google", "Google fixture");
+    await connectOAuth(page, origin, "gmail", "google", "google", google.label, google.id);
+    await connectOAuth(page, origin, "gmail", "google_compose", "google", google.label, google.id);
+    await connectOAuth(page, origin, "google-sheets", "google", "google", google.label, google.id);
+    const accounts = await browserJson(page, origin, "/api/accounts");
+    assert.equal(accounts.filter(account => account.label === google.label).length, 1);
+    assert.equal(accounts.find(account => account.id === google.id).grants.length, 4);
+    await connectOAuth(page, origin, "notion", "notion", "notion", "Notion fixture");
+
+    const microsoft = await connectOAuth(page, origin, "microsoft-365", "microsoft", "microsoft", "Microsoft fixture");
+    const microsoftSend = await connectOAuth(page, origin, "microsoft-365", "microsoft_send", "microsoft", microsoft.label, microsoft.id);
+    assert.equal(microsoftSend.grants.length, 2);
+
+    const token = await browserJson(page, origin, "/api/mcp/http-tokens", "POST", {
+      tools: tools.map(tool => { const [app, name] = tool.split("."); return { app, tool: name }; }),
+      permissions: { schedule: true, read: true, subscribe: false },
+    });
+    client = new Client({ name: "runtap-catalog-journeys", version: "1.0.0" });
+    await client.connect(new StreamableHTTPClientTransport(new URL(origin + "/mcp"), {
+      requestInit: { headers: { authorization: "Bearer " + token.token } },
+    }));
+    const listed = await client.listTools();
+    for (const name of tools) assert.ok(listed.tools.some(tool => tool.name === name), "Published MCP tool " + name);
+
+    await t.test("GitHub CI triage identifies the failed job and step for the pull request commit", async () => {
+      const repo = { owner: "acme", repo: "app" };
+      const pull = await mcp(client, "github.get_pull_request", { ...repo, number: 12 });
+      const runs = await mcp(client, "github.list_workflow_runs", { ...repo, headSha: pull.head.sha });
+      const runId = runs.data.workflow_runs.find(run => run.conclusion === "failure")?.id;
+      assert.equal(runId, 55);
+      const { data: { jobs } } = await mcp(client, "github.list_workflow_jobs", { ...repo, runId });
+      const failed = jobs.find(job => job.conclusion === "failure");
+      assert.equal(failed?.html_url, "https://github.com/acme/app/actions/runs/55/job/23");
+      assert.equal(failed.steps.find(step => step.conclusion === "failure")?.name, "Run tests");
+      assert.equal(listed.tools.find(tool => tool.name === "github.list_workflow_jobs").annotations?.readOnlyHint, true);
+    });
+
+    await t.test("HTTP 200 application errors reach MCP as safe actionable categories", async () => {
+      for (const [tool, input, reason] of [
+        ["slack.list_conversations", {cursor:"denied"}, "provider_denied"],
+        ["linear.search_issues", {term:"limited"}, "provider_rate_limited"],
+      ]) {
+        await assert.rejects(mcp(client,tool,input), error => {
+          assert.equal(error.data?.reason,reason);
+          assert.doesNotMatch(JSON.stringify(error),/private-diagnostic/);
+          return true;
+        });
+      }
+    });
+
+    await t.test("provider input and rate errors retain their category without diagnostic text", async () => {
+      await assert.rejects(mcp(client,"linear.search_issues",{term:"throttled"}), error => {
+        assert.equal(error.data?.reason,"provider_rate_limited");
+        assert.equal(error.data.retry_after_seconds,17);
+        assert.doesNotMatch(JSON.stringify(error),/private-diagnostic/);
+        return true;
+      });
+      const response = await page.request.post(origin + "/api/apps/slack/tools/list_conversations", {
+        headers:{origin}, data:{cursor:"invalid"},
+      });
+      assert.equal(response.status(),400);
+      const reply = await response.json();
+      assert.match(reply.error,/input/);
+      assert.doesNotMatch(JSON.stringify(reply),/private-diagnostic/);
+    });
+
+    await t.test("GitHub → Linear → Slack transfers issue identifiers through approvals", async () => {
+      const result = await runProgram(client, page, provider, tools.slice(0, 3), `
+        const issue = await tools.call("github.get_issue", {owner:"acme",repo:"app",number:5});
+        const tracked = await tools.call("linear.create_issue", {teamId:"team-1",title:issue.title,description:"Source: " + issue.html_url});
+        const message = await tools.call("slack.post_message", {channel:"C123",text:tracked.identifier + " " + tracked.url});
+        return {source:issue.number, tracked:tracked.identifier, channel:message.channel};
+      `, [
+        ["linear.create_issue", { description: "github.com/acme/app/issues/5" }],
+        ["slack.post_message", { text: "ENG-5" }],
+      ]);
+      assert.deepEqual(result, { source: 5, tracked: "ENG-5", channel: "C123" });
+    });
+
+    await t.test("Calendar → Gmail → Notion prepares a draft and records the approved send", async () => {
+      const result = await runProgram(client, page, provider, tools.slice(3, 7), `
+        const events = await tools.call("google-calendar.list_events", {timeMin:"2026-12-14T08:00:00Z",timeMax:"2026-12-14T18:00:00Z"});
+        const event = events.items[0];
+        const message = {to:["team@example.com"],cc:["owner@example.com"],bcc:["audit@example.com"],subject:event.summary,body:"Agenda for " + event.id};
+        const draft = await tools.call("gmail.create_draft", message);
+        const sent = await tools.call("gmail.send_draft", {draftId:draft.id,...message});
+        const page = await tools.call("notion.create_page", {parentId:"notes",parentType:"page",title:event.summary,paragraphs:["Sent Gmail message " + sent.id]});
+        return {event:event.id,draft:draft.id,sent:sent.id,page:page.id};
+      `, [
+        ["gmail.create_draft", { to: ["team@example.com"], subject: "Planning review" }],
+        ["gmail.send_draft", {
+          draftId: "draft-1", to: ["team@example.com"], cc: ["owner@example.com"], bcc: ["audit@example.com"],
+          subject: "Planning review", body: "Agenda for planning-1",
+        }, { body: "Agenda approved by the reviewer.", to: ["revised@example.com"] }],
+        ["notion.create_page", { paragraphs: ["Sent Gmail message sent-1"] }],
+      ]);
+      assert.deepEqual(result, { event: "planning-1", draft: "draft-1", sent: "sent-1", page: "page-1" });
+      assert.equal((await mcp(client, "gmail.get_profile", {})).historyId, "mailbox-history");
+      assert.match(provider.writes.find(write => write.tool === "gmail.create_draft").mime, /To: team@example.com/);
+      const mail = provider.writes.find(write => write.tool === "gmail.send_draft");
+      assert.equal(mail.id, "draft-1");
+      const [headers, content] = mail.mime.split("\r\n\r\n");
+      assert.match(headers, /^To: revised@example\.com\r\nCc: owner@example\.com\r\nBcc: audit@example\.com\r\n/);
+      const subject = [...headers.matchAll(/=\?UTF-8\?B\?([^?]+)\?=/g)].map(([, word]) => Buffer.from(word, "base64").toString()).join("");
+      assert.equal(subject, "Planning review");
+      assert.equal(Buffer.from(content, "base64").toString(), "Agenda approved by the reviewer.");
+      const note = provider.writes.find(write => write.tool === "notion.create_page");
+      assert.equal(note.children[0].paragraph.rich_text[0].text.content, "Sent Gmail message sent-1");
+    });
+
+    await t.test("Sentry → GitHub → Linear carries the incident permalink through both issues", async () => {
+      const result = await runProgram(client, page, provider, [tools[7], tools[8], tools[1]], `
+        const incident = await tools.call("sentry.get_issue", {organization:"acme",issueId:"101"});
+        const issue = await tools.call("github.create_issue", {owner:"acme",repo:"app",title:incident.title,body:"Incident: " + incident.permalink});
+        const tracked = await tools.call("linear.create_issue", {teamId:"team-1",title:issue.title,description:issue.html_url + " / " + incident.permalink});
+        return {incident:incident.id, github:issue.number, linear:tracked.identifier};
+      `, [
+        ["github.create_issue", { body: "sentry.io/organizations/acme/issues/101/" }],
+        ["linear.create_issue", { description: "github.com/acme/app/issues/6" }],
+      ]);
+      assert.deepEqual(result, { incident: "101", github: 6, linear: "ENG-6" });
+    });
+
+    await t.test("scheduled Sheets → Slack uses the prior result in a browser-reviewed run", async () => {
+      const path = "/api/apps/google-sheets/workflows";
+      const scheduled = await browserJson(page, origin, path, "POST", {
+        due_at: Date.now() + 2000, run_as: "personal",
+        steps: [
+          { tool: "read_report", input: { spreadsheetId: "metrics", range: "Week!A1:B3", title: "Weekly activity" } },
+          { app_id: "slack", tool: "post_message", input: { channel: "C123" }, from_previous: { text: "/text" } },
+        ],
+      }, 201);
+      const run = path + "/" + scheduled.id;
+      const before = provider.writes.filter(write => write.tool === "slack.post_message").length;
+      await until(() => browserJson(page, origin, run), workflow => workflow.steps[1]?.state === "awaiting_approval", "scheduled Slack proposal");
+      assert.equal(provider.writes.filter(write => write.tool === "slack.post_message").length, before);
+      await page.goto(origin + "/apps?app=google-sheets&view=runs");
+      const section = page.getByRole("region", { name: "Workflows and webhooks" });
+      await section.getByRole("button", { name: "Review input", exact: true }).click();
+      await section.getByText("Prepared input", { exact: true }).waitFor();
+      const proposal = JSON.parse(await section.locator(".approval-proposal pre").innerText());
+      assert.equal(proposal.text, "Weekly activity\nTeam: Support · Tickets: 12\nTeam: Engineering · Tickets: 8");
+      await section.getByRole("button", { name: "Approve", exact: true }).click();
+      await until(() => browserJson(page, origin, run), workflow => workflow.state === "completed", "scheduled workflow completion");
+      const posts = provider.writes.filter(write => write.tool === "slack.post_message");
+      assert.equal(posts.length, before + 1);
+      assert.equal(posts.at(-1).text, proposal.text);
+      const job = await browserJson(page, origin, "/api/apps/slack/jobs/" + scheduled.steps[1].id);
+      assert.equal(job.result.channel, "C123");
+    });
+
+    await t.test("Microsoft 365 uses a separate send grant and submits only the reviewed message", async () => {
+      const message = {
+        to: ["team@example.com"], cc: ["owner@example.com"], bcc: ["audit@example.com"],
+        subject: "Planning review", body: "Read the initial agenda.",
+      };
+      const approved = { body: "Read the revised agenda.", to: ["revised@example.com"] };
+      const tool = "microsoft-365.send_message";
+      const result = await runProgram(client, page, provider, [tool],
+        `return await tools.call("${tool}", ${JSON.stringify(message)});`,
+        [[tool, message, approved]]);
+      assert.deepEqual(result, { accepted: true });
+      const sent = provider.writes.find(write => write.tool === tool);
+      assert.deepEqual(sent.message, {
+        subject: message.subject, body: { contentType: "Text", content: approved.body },
+        toRecipients: [{ emailAddress: { address: approved.to[0] } }],
+        ccRecipients: [{ emailAddress: { address: message.cc[0] } }],
+        bccRecipients: [{ emailAddress: { address: message.bcc[0] } }],
+      });
+      assert.equal((await mcp(client, "microsoft-365.get_profile", {})).id, "microsoft-identity");
+    });
+
+    assert.deepEqual(provider.problems, []);
+  } finally {
+    for (const problem of provider?.problems ?? []) t.diagnostic(String(problem));
+    await cleanup(directory, { client, browser, host, provider });
+  }
+});

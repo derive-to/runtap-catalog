@@ -1,0 +1,174 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtemp, writeFile, mkdir, readFile, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { publish } from "../scripts/build.mjs";
+import { makeRelease } from "../scripts/release.mjs";
+
+test("a standalone app release contains its helpers and has a stable content address", async t => {
+  const root = await mkdtemp(join(tmpdir(), "catalog-"));
+  t.after(() => rm(root,{recursive:true,force:true}));
+  const output = join(root, "site");
+  const dir = join(root, "sample");
+  await mkdir(dir);
+  const meta = {id:"sample",title:"Sample",description:"Read a number.",version:"1.0.0",onboarding:"Run read."};
+  await writeFile(join(dir, "integration.json"),JSON.stringify(meta));
+  await writeFile(join(dir,"app.ts"),'import {defineApp} from "@runtap/sdk";import {n} from "../shared.ts";export default defineApp({tools:{read:{input:{type:"object"},readOnly:true,run:()=>n}}});');
+  const release = () => publish(root, output, ["sample"]);
+  await writeFile(join(root,"shared.ts"),"export const n=42;");
+  const first = await release();
+  assert.deepEqual(await release(),first);
+  const file = first[0].files[0];
+  const bytes = await readFile(join(output,file.source));
+  assert.equal(bytes.length,file.size);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),file.sha256);
+  assert.match(bytes.toString(),/from "@runtap\/sdk"/);
+  assert.doesNotMatch(bytes.toString(),/from "\.\./);
+  await writeFile(join(root,"shared.ts"),"export const n=43;");
+  await writeFile(join(dir,"integration.json"),JSON.stringify({...meta,version:"1.0.1"}));
+  const next = await release();
+  assert.notEqual(next[0].files[0].sha256,file.sha256);
+  assert.deepEqual(await readFile(join(output,file.source)),bytes);
+  await assert.rejects(publish(root, output, ["../other"]), /Invalid integration/);
+  assert.deepEqual(JSON.parse(await readFile(join(output,"index.json"))).apps,next);
+});
+
+async function sampleCatalog(t) {
+  const temp = await mkdtemp(join(tmpdir(), "catalog-release-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const root = join(temp, "integrations");
+  const metadata = { title: "Test", description: "Test source", version: "1.0.0", onboarding: "Use the tool.", docs: ["https://example.com/docs"] };
+  await writeFile(join(temp, "shared.ts"), "export const example = 7;");
+  const meta = (id, changes) => writeFile(join(root, id, "integration.json"), JSON.stringify({ ...metadata, id, ...changes }));
+  const app = async (id, changes = {}, source = 'export { example as default } from "../../shared.ts";') => {
+    await mkdir(join(root, id), { recursive: true });
+    await meta(id, changes);
+    await writeFile(join(root, id, "app.ts"), source);
+  };
+  return { temp, root, meta, app };
+}
+
+test("compares explicit baselines and rejects shared-bundle, metadata and version changes", async t => {
+  const { root, temp, meta, app } = await sampleCatalog(t);
+  await app("sample");
+  const previous = join(temp, "previous");
+  await publish(root, previous);
+  const baselines = [join(previous, "release-manifest.json")];
+  const output = join(temp, "next");
+  const compare = () => publish(root, output, [], { baselines });
+  const first = await compare();
+  await meta("sample", { docs: ["https://example.com/updated"] });
+  await assert.rejects(compare, /must bump its version above 1.0.0/);
+  await meta("sample", {});
+  await writeFile(join(temp, "shared.ts"), "export const example = 8;");
+  await assert.rejects(compare, /must bump its version above 1.0.0/);
+  assert.deepEqual(JSON.parse(await readFile(join(output, "index.json"))).apps, first);
+  await meta("sample", { version: "0.9.9" });
+  await assert.rejects(compare, /must bump its version above 1.0.0/);
+  await meta("sample", { version: "1.0.1" });
+  assert.equal((await compare())[0].release, "1.0.1");
+});
+
+test("merges selected updates and preserves release history for removed app IDs", async t => {
+  const { root, temp, meta, app } = await sampleCatalog(t);
+  await app("alpha");
+  await app("bravo");
+  const previous = join(temp, "previous");
+  const prior = await publish(root, previous);
+  await meta("alpha", { version: "1.0.1" });
+  const next = join(temp, "next");
+  const previousManifest = join(previous, "release-manifest.json");
+  const merged = await publish(root, next, ["alpha"], {
+    baselines: [previousManifest], mergeFrom: join(previous, "index.json"),
+  });
+  assert.equal(merged[0].release, "1.0.1");
+  assert.deepEqual(merged[1], prior[1]);
+  assert.deepEqual(await readFile(join(next, prior[1].files[0].source)),
+    await readFile(join(previous, prior[1].files[0].source)));
+  await rm(join(root, "bravo"), { recursive: true });
+  const removed = join(temp, "removed");
+  assert.deepEqual((await publish(root, removed, [], { baselines: [previousManifest] })).map(app => app.id), ["alpha"]);
+  await app("bravo", {}, "export default 9;");
+  await assert.rejects(publish(root, next, [], { baselines: [join(removed, "release-manifest.json")] }),
+    /bravo must bump its version above 1.0.0/);
+});
+
+test("rejects reserved app IDs and invalid tenant configurations", async t => {
+  const { root, temp, meta, app } = await sampleCatalog(t);
+  const output = join(temp, "site");
+  await app("ledger");
+  await assert.rejects(publish(root, output, ["ledger"]), /Invalid integration ID/);
+  await app("sample", { configuration: { label: "Tenant", choices: ["https://tenant.example/"] } },
+    'export default "https://tenant.invalid";');
+  for (const choices of [["https://tenant.example/"], ["https://127.0.0.1"], ["https://tenant.example:444"], ["http://tenant.example"]]) {
+    await meta("sample", { configuration: { label: "Tenant", choices } });
+    await assert.rejects(publish(root, output, ["sample"]), /invalid configuration/);
+  }
+  await meta("sample", { configuration: { label: "Tenant", choices: ["https://tenant.example"] } });
+  assert.equal((await publish(root, output, ["sample"]))[0].configuration.choices[0], "https://tenant.example");
+});
+
+test("archives an independent feed per app and a complete feed for the release", async t => {
+  const { root, temp, app } = await sampleCatalog(t);
+  await app("alpha");
+  await app("bravo");
+  const output = join(temp, "release");
+  await assert.rejects(makeRelease(root, output, { id: "abcdef" }), /Provide release baseline/);
+  const archives = await makeRelease(root, output, { id: "abcdef", initial: true });
+  assert.deepEqual(archives, ["apps/alpha/1.0.0.tar.gz", "apps/bravo/1.0.0.tar.gz", "catalog-abcdef.tar.gz"]);
+  const extract = (name, path) => execFileSync("tar", ["-xOzf", join(output, name), path]);
+  for (const name of archives) {
+    const { apps } = JSON.parse(extract(name, "index.json"));
+    assert.deepEqual(apps.map(app => app.id), name.startsWith("catalog") ? ["alpha", "bravo"] : [name.split("/")[1]]);
+    for (const app of apps) {
+      for (const file of app.files) {
+        const bytes = extract(name, file.source);
+        assert.equal(bytes.length, file.size);
+        assert.equal(createHash("sha256").update(bytes).digest("hex"), file.sha256);
+      }
+    }
+  }
+  const secondOutput = join(temp, "repeat");
+  await makeRelease(root, secondOutput, { id: "abcdef", initial: true });
+  for (const name of archives) {
+    assert.deepEqual(await readFile(join(output, name)), await readFile(join(secondOutput, name)));
+  }
+  assert.match(await readFile(join(output, "SHA256SUMS"), "utf8"), /^[a-f0-9]{64}  release-manifest\.json$/m);
+  await assert.rejects(makeRelease(root, output, { id: "abcdef", initial: true }), /already exists/);
+});
+
+test("uses a single release manifest format", async t => {
+  const { root, temp, app } = await sampleCatalog(t);
+  await app("sample");
+  const previous = join(temp, "previous");
+  await publish(root, previous);
+  await assert.rejects(publish(root, join(temp, "output"), [], { baselines: [join(previous, "index.json")] }),
+    /Invalid release baseline/);
+});
+
+test("rejects a partial merge that would leave a carried app older than its release history", async t => {
+  const { root, temp, meta, app } = await sampleCatalog(t);
+  await app("alpha");
+  await app("bravo");
+  const original = join(temp, "original");
+  const newer = join(temp, "newer");
+  const output = join(temp, "output");
+  const firstManifest = join(original, "release-manifest.json");
+  const newerManifest = join(newer, "release-manifest.json");
+  await publish(root, original);
+  await meta("bravo", { version: "1.1.0" });
+  await publish(root, newer, [], { baselines: [firstManifest] });
+  await meta("alpha", { version: "1.0.1" });
+  const merge = { baselines: [firstManifest, newerManifest], mergeFrom: join(original, "index.json") };
+
+  await assert.rejects(publish(root, output, ["alpha"], merge), /Carried app bravo must match its latest released version 1.1.0/);
+  await assert.rejects(readFile(join(output, "index.json")), { code: "ENOENT" });
+
+  const updated = await publish(root, output, ["alpha", "bravo"], merge);
+  assert.deepEqual(updated.map(({ release }) => release), ["1.0.1", "1.1.0"]);
+  const manifest = JSON.parse(await readFile(join(output, "release-manifest.json"), "utf8"));
+  assert.deepEqual(manifest.releases.map(({ app }) => app), updated);
+});

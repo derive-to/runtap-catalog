@@ -1,0 +1,12 @@
+{
+  "id": "vercel",
+  "title": "Vercel",
+  "description": "Find deployments, inspect build events, and approve redeployments or cancellations.",
+  "version": "0.1.0",
+  "onboarding": "Connect a Vercel access token scoped to the intended team. Use the team ID to select the project context when needed.",
+  "docs": [
+    "https://vercel.com/docs/rest-api",
+    "https://vercel.com/docs/deployments/managing-deployments",
+    "https://vercel.com/docs/webhooks/webhooks-api"
+  ]
+}

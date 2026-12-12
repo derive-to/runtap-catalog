@@ -1,0 +1,13 @@
+{
+  "id": "postgresql",
+  "title": "PostgreSQL",
+  "description": "Read PostgreSQL tables and views through your PostgREST gateway and submit approved single-row inserts.",
+  "version": "0.1.0",
+  "onboarding": "Enter your PostgREST HTTPS origin with no path. Link a short-lived JWT issued for a dedicated PostgreSQL role with grants only on the tables or views you want to expose. Set up PostgREST to verify the JWT and restrict its exposed schema.",
+  "configuration": { "label": "PostgREST HTTPS origin", "custom": true },
+  "docs": [
+    "https://docs.postgrest.org/en/latest/references/auth.html",
+    "https://docs.postgrest.org/en/latest/references/api/tables_views.html",
+    "https://docs.postgrest.org/en/latest/references/api/pagination_count.html"
+  ]
+}

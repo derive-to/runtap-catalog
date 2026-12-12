@@ -1,0 +1,13 @@
+{
+  "id": "sentry",
+  "title": "Sentry",
+  "description": "Investigate and triage Sentry issues, error events, and releases.",
+  "version": "0.1.0",
+  "onboarding": "Connect a Sentry bearer token with event:read, project:read, and org:read scopes. Add event:write to update issues. This integration addresses organizations reachable via sentry.io.",
+  "docs": [
+    "https://docs.sentry.io/api/auth/",
+    "https://docs.sentry.io/api/events/",
+    "https://docs.sentry.io/api/pagination/",
+    "https://mcp.sentry.dev/"
+  ]
+}

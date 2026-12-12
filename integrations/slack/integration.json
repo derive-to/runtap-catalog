@@ -1,0 +1,13 @@
+{
+  "id": "slack",
+  "title": "Slack",
+  "description": "Read conversations, follow threads, send updates, and receive signed Slack message events.",
+  "version": "0.1.0",
+  "onboarding": "Register a Slack app with the Runtap redirect URL and connect its bot by OAuth. Approve the requested scopes and invite the bot to your channels. Read channel history and threads in conversations opened directly with the bot. Connect the publishing slot separately for approved changes.",
+  "docs": [
+    "https://docs.slack.dev/reference/methods/",
+    "https://docs.slack.dev/apis/web-api/rate-limits/",
+    "https://docs.slack.dev/authentication/verifying-requests-from-slack/",
+    "https://docs.slack.dev/ai/slack-mcp-server/"
+  ]
+}
