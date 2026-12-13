@@ -456,7 +456,8 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
       const proposal = JSON.parse(await section.locator(".approval-proposal pre").innerText());
       assert.deepEqual(await prepared.locator("dd").allTextContents(), [proposal.channel, proposal.text]);
       assert.equal(proposal.text, "Weekly activity\nTeam: Support · Tickets: 12\nTeam: Engineering · Tickets: 8");
-      await section.getByRole("button", { name: "Approve", exact: true }).click();
+      assert.equal(await section.getByRole("button", { name: "Approve", exact: true }).count(), 0);
+      await section.getByRole("button", { name: "Approve step", exact: true }).click();
       await until(() => browserJson(page, origin, run), workflow => workflow.state === "completed", "scheduled workflow completion");
       const posts = provider.writes.filter(write => write.tool === "slack.post_message");
       assert.equal(posts.length, before + 1);
@@ -512,7 +513,8 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
       const proposal = JSON.parse(await plan.locator(".approval-proposal pre").innerText());
       assert.deepEqual(await prepared.locator("dd").allTextContents(), [proposal.channel, proposal.text]);
       assert.deepEqual(proposal, { channel: "C123", text: "Team digest\nTeam: Support · Tickets: 12\nTeam: Engineering · Tickets: 8" });
-      await plan.getByRole("button", { name: "Approve run", exact: true }).click();
+      assert.equal(await plan.getByRole("button", { name: "Approve run", exact: true }).count(), 0);
+      await plan.getByRole("button", { name: "Approve step", exact: true }).click();
       const finished = await until(current, row => row.last_state === "completed", "weekly digest completion");
       assert.equal(finished.last_workflow, waiting.last_workflow);
       assert.equal(posts().length, before + 1);
