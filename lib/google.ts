@@ -1,8 +1,8 @@
 import type { AccountSlot } from "@runtap/sdk";
 
-export function googleAccount(origin: string, ...scopes: string[]): AccountSlot {
+export function googleAccount(origin: string, purpose: string, scopes: readonly string[]): AccountSlot {
   return {
-    scope: "personal", origin, oauth: {
+    scope: "personal", origin, purpose, oauth: {
       authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
       clientAuthentication: "client_secret_post",
       tokenEndpoint: "https://oauth2.googleapis.com/token",

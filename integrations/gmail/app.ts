@@ -89,9 +89,9 @@ function plainTextParts(part?: MessagePart): string[] {
 export default defineApp({
   name: "Gmail",
   accounts: {
-    google: googleAccount(origin, "gmail.readonly"),
-    google_compose: googleAccount(origin, "gmail.compose"),
-    google_organize: googleAccount(origin, "gmail.modify"),
+    google: googleAccount(origin, "Read mail", ["gmail.readonly"]),
+    google_compose: googleAccount(origin, "Draft and send mail", ["gmail.compose"]),
+    google_organize: googleAccount(origin, "Change message labels", ["gmail.modify"]),
   },
   skills: {
     correspondence: {

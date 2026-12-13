@@ -46,9 +46,9 @@ const event = object({
   user: text("Sender ID", 32),
 }, ["id", "type", "channel"]);
 
-function bot(...scopes: string[]) {
+function bot(purpose: string, scopes: readonly string[]) {
   return {
-    origin, scope: "app",
+    origin, scope: "app", purpose,
     oauth: {
       authorizationEndpoint: origin + "/oauth/v2/authorize",
       clientAuthentication: "client_secret_basic",
@@ -68,9 +68,11 @@ function bot(...scopes: string[]) {
 export default defineApp({
   name: "Slack",
   accounts: {
-    slack: bot("channels:read", "channels:history", "groups:read", "groups:history", "im:read", "im:history", "users:read"),
-    publishing: bot("chat:write"),
-    reactions: bot("reactions:write"),
+    slack: bot("Read conversations", [
+      "channels:read", "channels:history", "groups:read", "groups:history", "im:read", "im:history", "users:read",
+    ]),
+    publishing: bot("Post and edit messages", ["chat:write"]),
+    reactions: bot("Add reactions", ["reactions:write"]),
   },
   events: {
     channel_message: { description: "A signed Slack message event from a configured conversation", payload: event, filters: { channel } },

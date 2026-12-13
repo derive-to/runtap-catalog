@@ -40,8 +40,10 @@ function availability(account: Broker, ids: readonly string[], timeMin: string, 
 export default defineApp({
   name: "Google Calendar",
   accounts: {
-    google: googleAccount(origin, "calendar.events.readonly", "calendar.calendarlist.readonly", "calendar.freebusy"),
-    google_write: googleAccount(origin, "calendar.events"),
+    google: googleAccount(origin, "Read calendars and availability", [
+      "calendar.events.readonly", "calendar.calendarlist.readonly", "calendar.freebusy",
+    ]),
+    google_write: googleAccount(origin, "Create, edit, or cancel events", ["calendar.events"]),
   },
   skills: {
     planning: {

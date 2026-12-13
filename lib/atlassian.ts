@@ -4,9 +4,9 @@ import { request } from "./http.ts";
 export const origin = "https://api.atlassian.com";
 export const resources = origin + "/oauth/token/accessible-resources";
 
-export function atlassianAccount(...scopes: string[]): AccountSlot {
+export function atlassianAccount(purpose: string, scopes: readonly string[]): AccountSlot {
   return {
-    origin, scope: "personal",
+    origin, scope: "personal", purpose,
     oauth: {
       authorizationEndpoint: "https://auth.atlassian.com/authorize",
       clientAuthentication: "client_secret_post",

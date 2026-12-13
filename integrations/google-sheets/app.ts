@@ -19,8 +19,8 @@ const values = (id: string, a1: string) => spreadsheet(id) + "/values/" + segmen
 export default defineApp({
   name: "Google Sheets",
   accounts: {
-    google: googleAccount(origin, "spreadsheets.readonly"),
-    google_write: googleAccount(origin, "spreadsheets"),
+    google: googleAccount(origin, "Read spreadsheets", ["spreadsheets.readonly"]),
+    google_write: googleAccount(origin, "Create and edit spreadsheets", ["spreadsheets"]),
   },
   skills: {
     reporting: {

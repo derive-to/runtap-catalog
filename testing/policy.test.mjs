@@ -32,10 +32,21 @@ for (const entry of await readdir(directory,{withFileTypes:true})) {
     for (const skill of Object.values(app.skills ?? {})) {
       for (const name of skill.tools) assert.ok(Object.hasOwn(app.tools,name),name);
     }
-    for (const account of Object.values(app.accounts)) {
+    const slots = Object.entries(app.accounts);
+    const purposes = new Set();
+    for (const [slot, account] of slots) {
       assert.ok(["personal","app"].includes(account.scope));
       assert.equal(new URL(account.origin).origin,account.origin);
       assert.equal(new URL(account.origin).protocol,"https:");
+      if (slots.length > 1) {
+        const { purpose } = account;
+        assert.ok(purpose?.trim() && purpose.length <= 96, slot + " needs a short account purpose");
+        assert.doesNotMatch(purpose, /[\p{Cc}\p{Cf}]/u, slot);
+        const label = purpose.trim().toLowerCase().replace(/\s+/g, " ");
+        assert.notEqual(label, slot.replaceAll("_", " "), slot + " needs a task description");
+        assert.ok(!purposes.has(label), "Duplicate account purpose: " + purpose);
+        purposes.add(label);
+      }
     }
   });
 }

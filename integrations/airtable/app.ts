@@ -26,8 +26,11 @@ const reader = {
 export default defineApp({
   name: "Airtable",
   accounts: {
-    airtable: reader,
-    publishing: { ...reader, oauth: { ...reader.oauth, scopes: [...reader.oauth.scopes, "data.records:write"] } },
+    airtable: { ...reader, purpose: "Read bases and records" },
+    publishing: {
+      ...reader, purpose: "Create and edit records",
+      oauth: { ...reader.oauth, scopes: [...reader.oauth.scopes, "data.records:write"] },
+    },
   },
   skills: { manage_records: { description: "Discover Airtable field schemas and work with records", tools: ["list_bases", "list_tables", "list_records", "create_record", "update_record"], instructions: "Find the base and table IDs, then inspect field types via list_tables. Use exact field IDs or names and cell values matching the field type. Empty fields can be absent from provider responses." } },
   tools: {

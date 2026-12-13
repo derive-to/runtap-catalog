@@ -19,8 +19,8 @@ function literal(value: string) {
 export default defineApp({
   name: "Google Drive",
   accounts: {
-    google: googleAccount(origin, "drive.readonly"),
-    google_write: googleAccount(origin, "drive"),
+    google: googleAccount(origin, "Find files and export text", ["drive.readonly"]),
+    google_write: googleAccount(origin, "Create folders, move files, or trash them", ["drive"]),
   },
   skills: {
     files: {

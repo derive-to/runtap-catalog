@@ -20,8 +20,8 @@ function document(text: string) {
 export default defineApp({
   name: "Jira",
   accounts: {
-    atlassian: atlassianAccount("read:jira-work"),
-    publishing: atlassianAccount("read:jira-work", "write:jira-work"),
+    atlassian: atlassianAccount("Read projects and issues", ["read:jira-work"]),
+    publishing: atlassianAccount("Create issues, change status, or comment", ["read:jira-work", "write:jira-work"]),
   },
   skills: { issue_triage: { description: "Find and update Jira work items", tools: ["list_sites", "search_issues", "get_issue", "list_transitions", "transition_issue"], instructions: "Resolve the site ID with list_sites. Search work items with JQL such as project = ENG ORDER BY updated DESC. Use list_transitions to get the IDs of transitions available from the current status." } },
   tools: {

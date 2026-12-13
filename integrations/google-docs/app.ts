@@ -17,8 +17,8 @@ const edit = (requests: readonly unknown[], revision?: string) => json("POST", {
 export default defineApp({
   name: "Google Docs",
   accounts: {
-    google: googleAccount(origin, "documents.readonly"),
-    google_write: googleAccount(origin, "documents"),
+    google: googleAccount(origin, "Read documents", ["documents.readonly"]),
+    google_write: googleAccount(origin, "Create and edit documents", ["documents"]),
   },
   skills: {
     writing: {

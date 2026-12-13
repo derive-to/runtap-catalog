@@ -43,8 +43,8 @@ function message(input: { to: readonly string[]; cc?: readonly string[]; bcc?: r
   };
 }
 
-function microsoftAccount(...scopes: string[]): AccountSlot {
-  return { scope: "personal", origin, oauth: {
+function microsoftAccount(purpose: string, scopes: readonly string[]): AccountSlot {
+  return { scope: "personal", origin, purpose, oauth: {
     authorizationEndpoint: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
     clientAuthentication: "client_secret_post",
     tokenEndpoint: "https://login.microsoftonline.com/common/oauth2/v2.0/token",
@@ -59,10 +59,10 @@ function microsoftAccount(...scopes: string[]): AccountSlot {
 export default defineApp({
   name: "Microsoft 365",
   accounts: {
-    microsoft: microsoftAccount("Mail.Read", "Calendars.Read", "Files.Read"),
-    microsoft_draft: microsoftAccount("Mail.ReadWrite"),
-    microsoft_send: microsoftAccount("Mail.Send"),
-    microsoft_calendar_write: microsoftAccount("Calendars.ReadWrite"),
+    microsoft: microsoftAccount("Read mail, calendars, and file details", ["Mail.Read", "Calendars.Read", "Files.Read"]),
+    microsoft_draft: microsoftAccount("Save email drafts", ["Mail.ReadWrite"]),
+    microsoft_send: microsoftAccount("Send mail", ["Mail.Send"]),
+    microsoft_calendar_write: microsoftAccount("Create events and invite guests", ["Calendars.ReadWrite"]),
   },
   skills: {
     outlook: {

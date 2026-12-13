@@ -31,8 +31,11 @@ const reader = { scope: "personal", origin, oauth: {
 export default defineApp({
   name: "HubSpot",
   accounts: {
-    hubspot: reader,
-    publishing: { ...reader, oauth: { ...reader.oauth, scopes: [...reader.oauth.scopes, ...objectTypes.map(type => "crm.objects." + type + ".write")] } },
+    hubspot: { ...reader, purpose: "Read CRM records" },
+    publishing: {
+      ...reader, purpose: "Create and edit CRM records",
+      oauth: { ...reader.oauth, scopes: [...reader.oauth.scopes, ...objectTypes.map(type => "crm.objects." + type + ".write")] },
+    },
   },
   skills: {
     crm: {

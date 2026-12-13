@@ -64,8 +64,11 @@ const reader = {
 export default defineApp({
   name: "Linear",
   accounts: {
-    linear: reader,
-    publishing: { ...reader, oauth: { ...reader.oauth, scopes: [...reader.oauth.scopes, "write"] } },
+    linear: { ...reader, purpose: "Read teams, projects, and issues" },
+    publishing: {
+      ...reader, purpose: "Create, edit, or comment on issues",
+      oauth: { ...reader.oauth, scopes: [...reader.oauth.scopes, "write"] },
+    },
   },
   skills: {
     triage: { description: "Find, create and route issues to a Linear team", tools: ["list_teams", "search_issues", "get_issue", "list_workflow_states", "create_issue", "update_issue"], instructions: "Find the team UUID with list_teams and search for duplicates. Use list_workflow_states for valid state IDs. Open issues with the team UUID and use issue identifiers such as ENG-123 for follow-up." },

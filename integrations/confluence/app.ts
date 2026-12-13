@@ -22,8 +22,10 @@ const representation = { type: "string", enum: ["storage", "atlas_doc_format"] }
 export default defineApp({
   name: "Confluence",
   accounts: {
-    atlassian: atlassianAccount("search:confluence", "read:page:confluence", "read:space:confluence"),
-    publishing: atlassianAccount("search:confluence", "read:page:confluence", "read:space:confluence", "write:page:confluence"),
+    atlassian: atlassianAccount("Find and read pages", ["search:confluence", "read:page:confluence", "read:space:confluence"]),
+    publishing: atlassianAccount("Create and edit pages", [
+      "search:confluence", "read:page:confluence", "read:space:confluence", "write:page:confluence",
+    ]),
   },
   skills: { documentation: { description: "Find and maintain Confluence pages", tools: ["list_sites", "search_content", "get_page", "create_page", "update_page"], instructions: "Resolve the site ID with list_sites. Search content using CQL such as type = page AND text ~ \"incident\". Read the current page and version before replacing its content." } },
   tools: {
