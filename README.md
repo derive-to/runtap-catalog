@@ -29,8 +29,11 @@ saving an inaccurate count.
 
 ## Manage integrations
 
-- Open an integration's **Overview** to connect or
-  reuse an account. Manage agent permissions under **Connections → Agents**.
+- Open an integration's **Overview** to choose a task and sign in. If you see
+  **Copy setup link**, send the link to your workspace administrator.
+- On a self-hosted workspace, [set up the provider once](docs/setup.md#set-up-a-provider-for-your-workspace).
+  Each member connects their own personal account. Manage agent permissions
+  under **Connections → Agents**.
 - To load another catalog, open **Add integration** or **Browse catalog**
   on a standalone runtime. Choose **Catalog sources**, enter the public HTTPS
   URL of its `index.json` and select **Load catalog**.

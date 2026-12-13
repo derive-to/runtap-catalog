@@ -49,7 +49,7 @@ To adapt the starter to a helpdesk API, add an `accounts` property alongside
 
 ```ts
 accounts: {
-  helpdesk: { scope: "personal", origin: "https://api.example.com" },
+  helpdesk: { scope: "personal", origin: "https://api.example.com", purpose: "Read incidents" },
 },
 ```
 
@@ -166,6 +166,31 @@ After verifying downloaded bytes, Runtap substitutes every occurrence of the mar
 in the compiled entry file. Never use it in unrelated strings. The user reviews
 the resulting build, including the actual origin. Changing the origin requires
 another installation.
+
+## Describe what each account does
+
+When your integration offers several accounts, give each slot a distinct
+`purpose` in `app.ts`. Write a short action in plain text, up to 96 characters.
+Use the tasks the tools actually support. [Gmail](../integrations/gmail/app.ts)
+offers **Read mail**, **Draft and send mail**, and **Change message labels**.
+Use the slot key in `ctx.account()` and `network.accounts`. The label grants
+no access and can change without renaming the slot.
+
+Choose `scope: "personal"` for a member who signs in to their own account.
+Use `scope: "app"` when an editor intentionally links one account for everyone
+who can use the tools. [Slack](../integrations/slack/app.ts) uses a shared bot.
+
+For OAuth, declare the provider endpoints, the permissions each task needs,
+and the provider's `clientAuthentication` method. Keep credentials out of the
+integration. Runtap suggests those settings when an administrator chooses
+**Set up for workspace**. The administrator can reuse a provider app for
+another purpose on the same authorization server and choose a different
+audience for each permission. Members sign in separately.
+
+Write `onboarding` for the person connecting the account. Identify provider
+prerequisites for administrators separately. Explain if the provider asks
+for broader permissions than the task requires. See the
+[workspace setup guide](setup.md#set-up-a-provider-for-your-workspace).
 
 ## Account boundaries
 
