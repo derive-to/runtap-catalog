@@ -1,42 +1,51 @@
 # Runtap Catalog
 
-Install native apps for GitHub, Gmail, Slack, and other services. Each app has
-its own release, tools, account slots, and permission review. See the
-[full list of apps and tools](docs/matrix.md).
+Connect services to Runtap once and choose which agents can use them.
+This repository publishes the integrations bundled with Runtap. Each one
+has its own version, tools and permissions.
 
-## Install an app
+[Browse integrations and tools](docs/matrix.md) · [Connect an account](docs/setup.md) · [Build an integration](docs/developer.md)
 
-1. Open **Catalog** in the Runtap dashboard. The full Runtap package opens the
-   **Runtap catalog** feed. To use a separately hosted feed, open **Custom catalog**
-   and enter the public HTTPS address of its `index.json` file.
-2. Find an app and select **Install** to inspect its tools, destinations, and
-   account access. Confirm the installation after reviewing the release.
-3. For an authenticated tool, open the app's **Access** tab and link the account
-   needed by its slot. Start with a read slot where available.
-   [Connect a provider account](docs/setup.md).
-4. Open **Tools** and run a read tool. Under **Connection**, grant your agent the
-   tools it needs. Review the destination and inputs of any request that pauses
-   for approval.
+## Try GitHub without a token
 
-For a first call without credentials, install GitHub and run
-`get_public_repository` with `{"owner":"rust-lang","repo":"rust"}`. The result
-includes the URL, default branch and star count. GitHub counts open pull
-requests in `openIssues`. Add `"includeIssueCount": true` to get
-`openIssueCount` from a second public lookup that excludes pull requests.
-An incomplete search fails the call to avoid saving an inaccurate count.
+Ask a connected agent “How many stars and open issues does rust-lang/rust
+have? Exclude pull requests.” Review the proposed GitHub installation and
+allow `get_public_repository`. The public read needs no GitHub account.
 
-Ledger, the offline
-example app included in Runtap, works without reaching GitHub or another service.
+You can also try it from the dashboard.
 
-To list the packaged feed in the CLI, run `runtap app catalog --feed local`.
+1. Open **Connections → Integrations → Add integration**. Search for GitHub.
+2. Select **Install GitHub**, review the tools, destinations and account
+   permissions, then confirm **Install GitHub**.
+3. In **Overview**, select **Get public repository**. Enter `rust-lang` for
+   **Repository owner** and `rust` for **Repository name**, then choose
+   **Run tool**.
 
-Return to **Catalog** to review app updates, new permissions, and affected jobs.
-Use the app's **Settings** to remove it. Unlink or remove any accounts you no
-longer use from the account settings separately.
+The result includes the URL, default branch and star count. GitHub includes
+pull requests in `openIssues`. Select **Count open issues separately from
+pull requests** (`includeIssueCount` in the API) for a second lookup that
+returns `openIssueCount`. An incomplete search fails the call to avoid
+saving an inaccurate count.
+
+## Manage integrations
+
+- Open an integration's **Overview** to connect or
+  reuse an account. Manage agent permissions under **Connections → Agents**.
+- To load another catalog, open **Add integration** or **Browse catalog**
+  on a standalone runtime. Choose **Catalog sources**, enter the public HTTPS
+  URL of its `index.json` and select **Load catalog**.
+- Return to the catalog to inspect changes to permissions
+  and affected automations. Use the integration’s **Settings** to remove it.
+  Disconnect saved accounts separately under **Connections → Integrations**.
+
+List the bundled integrations with `runtap app catalog --feed local`. For
+an offline example, install Ledger from **Apps** in Runtap.
 
 ## Build the catalog
 
-Use Node.js 24 and npm. The catalog builds from this checkout.
+Use Node.js 24, npm, Python 3 (`python3`) and `tar`. The build uses the
+SDK archive pinned in this checkout. Only the [browser and MCP checks](journeys/README.md)
+need a Runtap source checkout.
 
 ```sh
 npm ci
@@ -45,12 +54,9 @@ npm test
 npm run build
 ```
 
-Serve the complete `dist/` feed over publicly reachable HTTPS to use it as a
-custom catalog.
-`npm run build -- github` builds a separate single-app feed in `selection/`.
-Follow the [release guide](docs/releasing.md) for immutable archives, version
-checks, and partial updates. Use the [Runtap fixture and browser](journeys/README.md)
-to verify a candidate against the daemon.
+The full feed is in `dist/`. Run `npm run build -- github` to build a single
+integration in `selection/`. Follow the [release guide](docs/releasing.md)
+for immutable archives, version checks and partial updates.
 
 ## Build your own integration
 

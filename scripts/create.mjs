@@ -36,8 +36,9 @@ npm run release -- --initial --id first --output dist/first-release
 \`\`\`
 
 Extract \`dist/first-release/catalog-first.tar.gz\` and serve the extracted files
-at a public HTTPS origin. In Runtap, go to **Connections → Integrations**, choose **Add integration**, open **Catalog sources**,
-and load the direct \`index.json\` URL without a query string. Review the
+at a public HTTPS origin. In Runtap, open **Connections → Integrations** and
+choose **Add integration** or **Browse catalog**. Open **Catalog sources** and
+load the direct \`index.json\` URL without a query string. Review the
 permissions and install the app. Run \`summarize_incidents\` with \`{"open":3,"resolved":8}\`
 and expect a total of 11.
 

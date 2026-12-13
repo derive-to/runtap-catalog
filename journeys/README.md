@@ -12,39 +12,57 @@ These journeys build a temporary catalog with the same publisher used for releas
 
 The fixture issues short-lived OAuth test credentials and checks PKCE, Notion token headers, and scope isolation. Calendar, Gmail and Sheets share one saved identity with four grants. Gmail read access still works after compose access is added. A Microsoft 365 fixture also authorizes separate read and send grants and verifies that the approved recipients and revised message reach Microsoft Graph. The provider interactions are deterministic fixture calls.
 
-## Run locally
+## Run the browser and MCP checks
 
-Build the fixture executable from the Runtap checkout and use the exact binary path printed by Cargo. The executable starts an ordinary daemon with a test-only loopback HTTPS map.
+These commands use an Apple silicon Mac. Set `RUNTAP_SOURCE` to the absolute
+path of a clean Runtap checkout at the revision you want to test. Follow
+its `DEVELOPMENT.md` for Rust and Node.js. Install Python 3, `tar` and OpenSSL
+3. Check `openssl version` in the same shell.
+
+Start in the catalog checkout. Build the host's library test executable,
+which contains the loopback HTTPS fixture, and stage the pinned app runner.
 
 ```sh
-cargo test --locked --lib --no-run
-```
-
-From the catalog checkout, install its dependencies and use Node 24, OpenSSL and Chromium. Set the runner asset directory to an approved runtime package. Set a Chromium path if the default Playwright browser is unavailable.
-
-```sh
+proof=$(mktemp -d)
+(
+  set -e
+  cd "$RUNTAP_SOURCE"
+  node deploy/runner.mjs macos-arm64 "$proof/runner"
+  cargo test --locked --lib --no-run --message-format=json > "$proof/build.jsonl"
+)
+export RUNTAP_FIXTURE_BIN
+RUNTAP_FIXTURE_BIN=$(python3 -c '
+import json, sys
+print(next(row["executable"] for row in map(json.loads, sys.stdin) if row.get("executable")))
+' < "$proof/build.jsonl")
+test -x "$RUNTAP_FIXTURE_BIN"
+export RUNTAP_RUNNER_ASSETS="$proof/runner"
 npm ci
-RUNTAP_FIXTURE_BIN=/path/to/runtap-test-executable \
-RUNTAP_RUNNER_ASSETS=/path/to/runtap/libexec/runner \
-RUNTAP_BROWSER_EXECUTABLE=/path/to/chromium \
-node --test journeys/ecosystem.test.mjs
+npx playwright install --only-shell chromium
 ```
 
-## Release verification
-
-Set the same environment variables as above and use a newly built fixture
-executable. Use a fresh output directory so evidence cannot leak across runs.
+Run the release checks in that shell. For a focused run, use
+`node --test journeys/catalog.test.mjs` or `node --test journeys/ecosystem.test.mjs`.
 
 ```sh
 export RUNTAP_EVIDENCE="$(mktemp -d)"
 export RUNTAP_CONTRACT_LOG="$RUNTAP_EVIDENCE/contracts"
-npm run verify && node scripts/matrix.mjs "$RUNTAP_EVIDENCE" > docs/matrix.md
+npm run verify
+node scripts/matrix.mjs "$RUNTAP_EVIDENCE" > "$RUNTAP_EVIDENCE/matrix.md"
+diff -u docs/matrix.md "$RUNTAP_EVIDENCE/matrix.md"
 ```
 
-For the packaged CLI, use a temporary profile with live read access to public
-GitHub. The Slack delivery is denied before dispatch.
+Review any differences before updating `docs/matrix.md`. Screenshots, inspected
+manifests and fixture receipts stay in `RUNTAP_EVIDENCE`. Use a fresh evidence
+directory for each build.
+
+## Optional live GitHub check
+
+Supply the installed Runtap launcher. The test starts its own temporary
+profile, reads a public GitHub repository and saves the result in Ledger.
+It denies Slack delivery before dispatch.
 
 ```sh
 RUNTAP_TRACE_PROOF=1 RUNTAP_COMPOSITION_PROOF=1 RUNTAP_JOB_PROOF=1 \
-RUNTAP_SLACK_APPROVAL_PROOF=1 node journeys/repository-handoff.mjs /path/to/runtap
+RUNTAP_SLACK_APPROVAL_PROOF=1 node journeys/repository-handoff.mjs "$HOME/.local/bin/runtap"
 ```

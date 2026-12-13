@@ -1,7 +1,7 @@
 # Build and publish a Runtap integration
 
-Use Node.js 24 and npm. Create an integration in a new directory outside the
-catalog checkout.
+Use Node.js 24 and npm, plus Python 3 for release archives. Start in the
+catalog checkout and create an integration in a new directory outside it.
 
 ```sh
 npm run create -- helpdesk-status ../helpdesk-status
@@ -14,8 +14,8 @@ npm run build
 
 The test calls a typed tool and checks the result. The build prints the app ID,
 release, byte size, and digest. Keep the project's scripts and `vendor/` SDK
-archive when you move it to its own repository. Commit the lockfile created by
-`npm install` and use `npm ci` for subsequent installs.
+archive when you move it to its own repository. The starter includes its own
+`package-lock.json`. Commit it and install with `npm ci`.
 
 ## Author a tool
 
@@ -107,10 +107,11 @@ npm run release -- --initial --id first --output dist/first-release
 ```
 
 Extract `dist/first-release/catalog-first.tar.gz` and serve the files at a
-public HTTPS origin. Open **Connections → Integrations → Add integration → Catalog sources** in Runtap and load the
-direct `index.json` URL without a query string. Review and install the app.
-Connect any required accounts in **Access**. Run the tool from **Tools** or
-grant it to an agent under **Connection**.
+public HTTPS origin. In Runtap, open **Connections → Integrations** and choose
+**Add integration** or **Browse catalog**. Open **Catalog sources** and load
+the direct `index.json` URL without a query string. Review and install the
+integration. Connect any required accounts in **Overview**. Run the tool
+from **Tools** or grant access to an agent under **Connections → Agents**.
 
 To update the app, increment the version in `integration.json` and prepare a
 new release against the previous manifest. Its version check covers both

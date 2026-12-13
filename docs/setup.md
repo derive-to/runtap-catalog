@@ -1,9 +1,17 @@
 # Connect a provider account
 
-Use the setup text and account names shown during installation. A personal slot
-uses the caller's linked identity. An app slot uses an identity linked by an app
-editor and available to authorized callers of that app. Linking a slot does not
-grant an agent access to the app's tools. Manage that separately in **Connection**.
+Open **Connections → Integrations** and select an installed integration.
+In **Overview**, choose **Account purpose** if more than one is offered.
+The form shows who can use the account and where requests go.
+
+- A **Personal account** is yours. Other members connect their own accounts.
+- A **Shared account** is chosen by an editor. Anyone allowed to use the
+  corresponding tools can act through that account.
+
+To reuse a saved identity, choose it under **Connected account** and review
+the link before saving. For integrations with several linked identities, use
+**Add a connected account** and **Link account**. Review each agent's tool and
+account access separately under **Connections → Agents**.
 
 ## Use an access token
 
@@ -11,11 +19,14 @@ grant an agent access to the app's tools. Manage that separately in **Connection
    need. For GitHub issue, pull request, and Actions reads, create a fine-grained
    token for the selected repositories with **Issues**, **Pull requests**, and
    **Actions** read access. [GitHub token permissions](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
-2. Open **Accounts → Connect with an access token** and save the token against the
-   API origin shown in the install review. For GitHub, use `https://api.github.com`.
-3. Open the installed app's **Access** tab. Select the **Slot** and the saved
-   **Connected account**, then select **Save account link**. If the slot offers
-   **Check connection**, run it before calling a tool.
+2. On the integration's **Overview**, check the destination. For GitHub it
+   should be `https://api.github.com`. Enter an **Account name** and
+   **Provider access token**. Use **Connect another account** if a saved
+   identity is already listed.
+3. For a first personal GitHub account, **Connect account** saves and links
+   it in one step. If the form says **Save token account**, save it and
+   confirm the account link separately. Use **Check connection** where available
+   and confirm the provider identity before granting access to an agent.
 
 To investigate a failing GitHub Actions run on a pull request, pass its owner,
 repository, and number to `get_pull_request`. Use its `head.sha` as `headSha`
@@ -24,20 +35,20 @@ in `list_workflow_runs`. Pass the failed run's `id` as `runId` to
 Use `nextPage` to continue through the runs or jobs if the first page lacks the failure.
 [GitHub Actions workflow jobs](https://docs.github.com/en/rest/actions/workflow-jobs).
 
-Telegram uses a bot token in the request path. Use the integration's
-**Connect a URL path token** form and link the saved account. Limit access to
-provider URL logs because the token is part of the URL.
+Telegram puts its bot token in the request path. Use the token form in
+Telegram’s **Overview** and review the shared account before linking it.
+Limit access to provider URL logs because the token is part of the URL.
 
 ## Use an OAuth client
 
-1. In the installed app's **Access** tab, select the slot and find **Connect with
-   OAuth**. Copy its **Provider callback URL** to the provider's allowed redirect
-   URLs. Use the exact value shown for this instance.
-2. Select a saved **OAuth client**, or select **Enter a client** and fill in the
-   provider's client ID, token endpoint authentication, and secret where required.
-3. Select **Continue to provider** and grant the requested access. For a separate
-   write grant, switch to its slot and select the existing account if the provider
-   and integration support adding access to that identity.
+1. In **Connect with OAuth**, select a saved account or give a new one
+   a recognizable name. If an **OAuth client** is offered, select it.
+2. When entering a client manually, register the exact **Provider callback URL**
+   shown for this instance at the provider. Enter the client ID, token endpoint
+   authentication method and secret if required.
+3. Choose **Continue to provider** and review the requested access. To add
+   a write permission, change **Account purpose** and select the same account
+   if the provider and integration support it.
 
 For Gmail, Calendar, Drive, Docs, or Sheets, enable the relevant API in the Google
 Cloud project. Configure its OAuth consent screen and add the intended user if
@@ -47,19 +58,17 @@ use **Client secret (request body)** for that client in Runtap.
 [Set up consent](https://developers.google.com/workspace/guides/configure-oauth-consent) ·
 [Create OAuth credentials](https://developers.google.com/workspace/guides/create-credentials).
 
-For a Gmail read, connect the `google` slot and call `search_messages` with a
-query such as `{"query":"newer_than:7d","pageSize":5}`. Connect `google_compose` to
-prepare and send drafts, or `google_organize` to change labels. Choose the same
-saved Google account when adding a grant. For Slack, invite the app's bot to the
-channels you want it to access, then call `list_conversations` with the `slack`
-slot. Connect `publishing` separately for reviewed writes.
+For Gmail, connect read access and call `search_messages` with
+`{"query":"newer_than:7d","pageSize":5}`. Grant compose access to prepare
+and send drafts or organize access to change labels. Choose the same
+saved Google account to add a permission for that identity.
 
 ## Resolve setup errors
 
-- If the account is missing from the slot's list, check the exact API origin and
-  whether the slot uses OAuth, a bearer token, a bot token, or a URL path token.
+- If an account is missing, check its destination and whether the selected
+  purpose uses OAuth, a bearer token, a bot token or a URL path token.
 - If OAuth reports a redirect mismatch, compare the registered callback against
-  **Provider callback URL** for the selected slot and instance.
+  **Provider callback URL** for this account purpose and instance.
 - If the provider denies access or hides a resource, check its scopes and the
   identity's access to that repository, channel, workspace, or document. A linked
   account can still lack permission for an individual resource.
@@ -70,9 +79,12 @@ slot. Connect `publishing` separately for reviewed writes.
 
 ## Post a weekly Slack report
 
-For a known conversation, connect the publishing account and invite the bot to
+For a known channel, choose **Publishing · Shared** and invite the bot to
 that channel. Sending and updating messages request only
 [chat:write](https://docs.slack.dev/reference/methods/chat.postMessage/).
+If your agent knows only a channel name, connect read access and ask it to
+call `list_conversations` with `{"name":"#ops"}`. Follow `nextCursor` even
+when a page has no matches. Confirm the destination if multiple IDs match.
 For an emoji reaction, grant [reactions:write](https://docs.slack.dev/reference/methods/reactions.add/)
 to the reactions account. Each write needs approval. The bot can identify
 itself using [auth.test](https://docs.slack.dev/reference/methods/auth.test/)

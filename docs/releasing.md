@@ -1,19 +1,41 @@
 # Catalog releases
 
-Each integration's `integration.json` declares its release version. Increase that version whenever the published app bytes or any integration metadata changes. That includes changes to a shared helper when the change affects the emitted bundle. CI rebuilds the comparison commit using its own locked dependencies and checks the result before assembling archives. Changes limited to tests or source formatting may keep the existing version when their artifacts are identical.
+Increase `version` in an integration’s `integration.json` when its metadata
+or published bytes change. A shared helper can change several bundles.
+Tests and formatting can keep their existing versions if the resulting
+artifacts are identical.
 
-The CI workflow runs on pull requests, pushes to `main`, and manual requests with an explicit comparison commit. It verifies checksums and attaches artifacts to the workflow run. Set the repository variable `CATALOG_RELEASE_MANIFEST_URL` to the last published release manifest over HTTPS before distributing a release. This also reserves historical versions after an app leaves the feed. Keep that manifest updated with each published whole-feed release. CI uses both the branch and published histories when available.
+On pull requests, pushes to `main` and manual runs, CI rebuilds the comparison
+commit with its locked dependencies, verifies checksums and attaches artifacts
+to the workflow run. Manual runs require a comparison commit.
+
+After the first release, set `CATALOG_RELEASE_MANIFEST_URL` to the HTTPS URL
+of the last published whole-feed manifest. Update it after each release.
+CI checks both the branch and published versions, including integrations
+that have left the feed.
 
 ## Prepare an archive
 
-Use Node.js 24, npm, and `tar`. For release preparation, use the manifest from
-your previous published release. On the first release, use `--initial` in
-place of `--baseline` and its path. Choose a fresh output directory.
+Use Git, Node.js 24, npm, Python 3 (`python3`) and `tar`. Python’s standard
+library writes the release archives. The tests use `tar` to read them.
+Check out the exact commit to release and choose a fresh output directory.
 
 ```sh
 npm ci
 npm run check
 npm test
+```
+
+For the first release, use `--initial` once.
+
+```sh
+npm run release -- --id "$(git rev-parse HEAD)" --initial --output dist/first-release
+(cd dist/first-release && shasum -a 256 -c SHA256SUMS)
+```
+
+For each subsequent release, supply the last published manifest.
+
+```sh
 npm run release -- --id "$(git rev-parse HEAD)" \
   --baseline /path/to/previous/release-manifest.json \
   --output /path/to/new/release-directory
@@ -25,11 +47,37 @@ The output contains the complete feed in `catalog-<id>.tar.gz`, a standalone
 `shasum -a 256 -c SHA256SUMS` or `sha256sum -c SHA256SUMS`.
 
 Each archive contains a usable `index.json` and every file it references.
-Extract the complete archive to stage a release for the Runtap package or a
-custom catalog. A standalone archive can be served as a separate feed for
-one app.
+For a custom catalog, extract the complete archive or use a standalone
+archive as a separate feed for one integration.
 
-The manifest records the latest checked release and metadata for each app, including entries removed from the current feed. Use it as the baseline for the next release and retain the prior artifacts.
+Retain the prior artifacts and use the manifest as the next release's baseline.
+
+## Pair a release with Runtap
+
+The host and catalog ship independently. Run the [browser and MCP checks](../journeys/README.md)
+against the intended host revision before changing its bundled catalog.
+Take the whole-feed archive's SHA-256 and filename from `SHA256SUMS` and
+put that single line in the host's `deploy/catalog.lock`. Supply that exact
+archive to both package builders as described in Runtap's `DEVELOPMENT.md`.
+Keep the archive available to everyone building the release.
+
+## Refresh the authoring SDK
+
+Set `RUNTAP_SOURCE` to the absolute path of a clean Runtap checkout.
+From the catalog root, package its TypeScript SDK and record the local
+archive and integrity hash with npm.
+
+```sh
+sdk=$(npm pack "$RUNTAP_SOURCE/sdk" --pack-destination vendor --silent)
+npm install --save-dev --ignore-scripts "./vendor/$sdk"
+npm ci
+npm run check
+npm test
+```
+
+Review the archive and npm lockfile together. Keep only the referenced
+SDK in `vendor/`. New integrations use that same pin. Run the browser
+checks again before shipping a change to the SDK.
 
 ## Update one integration
 

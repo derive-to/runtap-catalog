@@ -17,7 +17,7 @@ manifest before choosing which versions to increase.
   declaration and distinct scopes. Microsoft Graph uses its stable API, preserving
   opaque continuation links within a validated collection. Stripe returns selected
   billing fields and keeps provider secrets out of results.
-- Use the remote MCP importer in Accounts when an existing server already provides
+- Use **Connections → Integrations → Import remote MCP** when a server already provides
   the required tools and trust boundary. A native integration is useful for local
   composition, stable approval inputs, signed event handling and durable runs.
 - Keep provider-specific logic in the app. Examples include MIME encoding for

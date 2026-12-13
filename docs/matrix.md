@@ -526,7 +526,7 @@ Register a Slack app with Runtap’s redirect URL and invite its bot to the chan
 
 | Tool | Decision | Direct fixture | Purpose |
 | --- | --- | --- | --- |
-| `list_conversations` | Read | Passed | Find visible Slack conversations and their IDs. Private channels require bot membership. |
+| `list_conversations` | Read | Passed | Find Slack conversation IDs by exact channel name or list visible conversations. Follow nextCursor even on empty pages. Private channels require bot membership. |
 | `get_conversation` | Read | Passed | Get the name, topic, purpose and access details for a conversation ID. |
 | `list_messages` | Read | Passed | Read a page of recent top-level messages in a conversation the token can access. |
 | `list_thread_replies` | Read | Passed | Read replies in a direct-message thread accessible to the installed Slack bot. |
