@@ -37,7 +37,7 @@ export async function fixture(testUrl, respond) {
     if (!validator.validate(tool.input, input)) throw new Error(validator.errorsText());
     const start = requests.length;
     const result = await tool.run(caller, input);
-    if (tool.network && requests.slice(start).some(request => !tool.network.accounts?.includes(request.slot))) {
+    if (requests.slice(start).some(request => !tool.network?.accounts?.includes(request.slot))) {
       throw new Error(name + " used an account outside its tool permissions");
     }
     if (process.env.RUNTAP_CONTRACT_LOG) {

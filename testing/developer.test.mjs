@@ -47,6 +47,8 @@ test("an external project scaffolds, tests and publishes independently", { timeo
     const { root, release, npm, source } = await scaffold(directory);
     const entry = await release();
     assert.equal(entry.release, "0.1.0");
+    assert.deepEqual(entry.capabilities, ["summarize_incidents"]);
+    assert.deepEqual(entry.without_account, entry.capabilities);
     await assert.rejects(create(id, root), { code: "EEXIST" });
     const first = join(directory, "first");
     const second = join(directory, "second");
