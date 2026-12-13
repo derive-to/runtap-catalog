@@ -2,7 +2,8 @@
   "id": "github",
   "title": "GitHub",
   "description": "Track public repository stars and open issues, review pull requests and check GitHub Actions runs.",
-  "version": "0.1.4",
+  "version": "0.1.5",
+  "without_account": ["get_public_repository"],
   "onboarding": "Public repository metrics need no account. For other tools, connect a fine-grained GitHub personal access token. Select the repositories you will work in and grant read access to Issues, Pull requests and Actions. Grant Issues write only when you need to open issues or post comments. Configure a signed webhook under Runs for repository events.",
   "docs": [
     "https://docs.github.com/en/rest",

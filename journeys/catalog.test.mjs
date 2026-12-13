@@ -42,7 +42,7 @@ test("the entire feed is searchable and every release can be inspected without i
     if (evidence) await page.screenshot({path:join(evidence,"mobile.png")});
     const entries = await browserJson(page,host.origin,"/api/catalog?"+new URLSearchParams({feed}));
     const checked = {};
-    for (const {id,index_digest,configuration,icon,capabilities} of entries) {
+    for (const {id,index_digest,configuration,icon,capabilities,without_account} of entries) {
       const published = apps.find(app => app.id === id);
       assert.deepEqual(icon, published.icon, id);
       assert.deepEqual(capabilities, published.capabilities, id);
@@ -50,6 +50,10 @@ test("the entire feed is searchable and every release can be inspected without i
       const manifest = await browserJson(page,host.origin,"/api/catalog/inspect","POST",{feed,id,entry:id,index_digest,origin});
       assert.ok(manifest.tools.length, id);
       assert.deepEqual(capabilities, manifest.tools.map(tool => tool.name).sort(), id);
+      assert.deepEqual(without_account, published.without_account, id);
+      const publicReads = manifest.tools.filter(tool => tool.readOnly &&
+        !(tool.network?.accounts ?? Object.keys(manifest.accounts)).length);
+      assert.deepEqual(without_account ?? [], publicReads.map(tool => tool.name).sort(), id);
       checked[id] = manifest;
     }
     assert.deepEqual(Object.keys(checked).sort(),apps.map(app=>app.id).sort());

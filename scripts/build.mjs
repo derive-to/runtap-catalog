@@ -48,7 +48,12 @@ function validIcon(icon) {
   return bytes <= 16 * 1024;
 }
 
-function validateDiscovery({ id, icon, capabilities }) {
+function validateDiscovery({ id, icon, capabilities, without_account }) {
+  if (without_account !== undefined && (!Array.isArray(without_account)
+    || new Set(without_account).size !== without_account.length
+    || without_account.some(name => !capabilities?.includes(name)))) {
+    throw new Error(id + " must list account-free reads among its capabilities");
+  }
   if (icon !== undefined && !validIcon(icon)) throw new Error(id + " has invalid icon");
   if (capabilities !== undefined && (!Array.isArray(capabilities) || capabilities.length > 128
     || new Set(capabilities).size !== capabilities.length
@@ -188,6 +193,7 @@ export async function publish(root, output, selected = [], { baselines = [], mer
     if (configuration) app.configuration = configuration;
     if (icon !== undefined) app.icon = icon;
     if (capabilities !== undefined) app.capabilities = capabilities;
+    if (meta.without_account !== undefined) app.without_account = meta.without_account;
     releases.push({ app, metadata: meta });
   }
   const priorManifests = await Promise.all(baselines.map(readBaseline));
