@@ -50,7 +50,7 @@ export async function providers(directory, catalog, extra = {}) {
     ["login.microsoftonline.com", "microsoft"],
   ]);
 
-  function authorize(address) {
+  function authorize(address, user = "team") {
     const url = new URL(address);
     assert.ok(authorizationPaths.has(url.hostname + url.pathname), "Unexpected provider authorization endpoint");
     const clientId = url.searchParams.get("client_id");
@@ -66,7 +66,7 @@ export async function providers(directory, catalog, extra = {}) {
     assert.equal(redirect.hostname, "127.0.0.1");
     assert.ok(redirect.pathname.startsWith("/api/"));
     const code = randomUUID();
-    codes.set(code, { species, scope: url.searchParams.get("scope"), challenge: url.searchParams.get("code_challenge") });
+    codes.set(code, { species, user, scope: url.searchParams.get("scope"), challenge: url.searchParams.get("code_challenge") });
     redirect.searchParams.set("code", code);
     redirect.searchParams.set("state", url.searchParams.get("state"));
     return redirect.href;
@@ -116,7 +116,7 @@ export async function providers(directory, catalog, extra = {}) {
       case "openidconnect.googleapis.com":
         assert.equal(grant?.species, "google");
         assert.equal(path, "/v1/userinfo");
-        return { sub: "sam-google-identity" };
+        return { sub: grant.user + "-google-identity" };
       case "api.github.com":
         assert.equal(authorization, "fixture-github");
         if (path === "/user") return { login: "sam" };
@@ -209,7 +209,7 @@ export async function providers(directory, catalog, extra = {}) {
         const serviceScope = grant.scope.split(" ").filter(scope => scope !== "openid");
         if (path === "/gmail/v1/users/me/profile") {
           assert.deepEqual(serviceScope, ["https://www.googleapis.com/auth/gmail.readonly"]);
-          return { emailAddress: "team@example.com", historyId: "mailbox-history" };
+          return { emailAddress: grant.user + "@example.com", historyId: "mailbox-history" };
         }
         assert.deepEqual(serviceScope, ["https://www.googleapis.com/auth/gmail.compose"]);
         if (path === "/gmail/v1/users/me/drafts" && method === "POST") {

@@ -52,6 +52,56 @@ async function install(page, origin, id, label, throughUi) {
   await browserJson(page, origin, "/api/catalog/install", "POST", { ...selection, reviewed });
 }
 
+function mockConsent(page, provider, user) {
+  return page.route(url => provider.hosts.includes(url.hostname), async route => {
+    try {
+      await route.fulfill({ status: 302, headers: { location: provider.authorize(route.request().url(), user) } });
+    } catch (error) {
+      provider.problems.push(error);
+      await route.abort();
+    }
+  });
+}
+
+async function memberMailbox(browser, admin, origin, provider, name, width) {
+  await admin.goto(origin + "/connection?view=members");
+  await admin.getByLabel("Name", { exact: true }).fill(name);
+  await admin.getByRole("button", { name: "Create invitation" }).click();
+  const link = await admin.locator("#invite-link").filter({ hasText: /^http:/ }).innerText();
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  page.setDefaultTimeout(12000);
+  try {
+    await mockConsent(page, provider, name);
+    const click = label => page.getByRole("button", { name: label, exact: true }).click();
+    await page.goto(link);
+    for (const step of ["Accept invitation", "Continue to sign in", "Sign in"]) await click(step);
+    await page.getByRole("link", { name: "Connections", exact: true }).waitFor();
+    const { subject } = await browserJson(page, origin, "/api/session");
+    await browserJson(admin, origin, "/api/apps/gmail/members/" + subject, "PUT", { role: "user" });
+    await page.goto(origin + "/accounts");
+    await page.getByRole("list", { name: "Installed integrations" }).getByRole("link", { name: /Gmail/i }).click();
+    await page.getByRole("button", { name: "Connect Gmail", exact: true }).waitFor();
+    assert.doesNotMatch(await page.locator("body").innerText(), /oauth|client id|client secret|callback url|google web client|console|authentication method/i);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    if (process.env.RUNTAP_EVIDENCE) {
+      await page.screenshot({path:join(process.env.RUNTAP_EVIDENCE, "gmail-member-" + width + ".png"), animations:"disabled", fullPage:true});
+    }
+    await click("Connect Gmail");
+    await page.getByText("Your account is connected.", { exact: true }).waitFor();
+    await page.getByRole("link", { name: "Return to app access" }).click();
+    await click("Tools");
+    await page.getByLabel("Tool", {exact:true}).selectOption("get_profile");
+    await click("Run tool");
+    await page.getByText(name + "@example.com", { exact: true }).waitFor();
+    const accounts = await browserJson(page, origin, "/api/accounts");
+    assert.equal(accounts.length, 1);
+    assert.equal(accounts[0].grants.length, 1);
+    const compose = await browserJson(page, origin, "/api/apps/gmail/accounts/google_compose/authorize");
+    assert.deepEqual(compose.clients, []);
+    return accounts[0].id;
+  } finally { await page.close(); }
+}
+
 async function connectToken(page, origin, id, apiOrigin) {
   const account = await browserJson(page, origin, "/api/accounts", "POST", {
     label: id + " fixture", origin: apiOrigin, token: "fixture-" + id,
@@ -192,14 +242,7 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
     browser = await chromium.launch({ executablePath: process.env.RUNTAP_BROWSER_EXECUTABLE });
     const page = await browser.newPage();
     page.setDefaultTimeout(15000);
-    await page.route(url => provider.hosts.includes(url.hostname), async route => {
-      try {
-        await route.fulfill({ status: 302, headers: { location: provider.authorize(route.request().url()) } });
-      } catch (error) {
-        provider.problems.push(error);
-        await route.abort();
-      }
-    });
+    await mockConsent(page, provider);
     await page.goto(host.pairing);
     await page.getByRole("link", { name: "Connections", exact: true }).waitFor();
     for (const [id, label] of integrations) await install(page, origin, id, label, id === "github");
@@ -218,6 +261,11 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
     assert.equal(accounts.filter(account => account.label === google.label).length, 1);
     assert.equal(accounts.find(account => account.id === google.id).grants.length, 4);
     t.diagnostic("One provider registration, four Google grants, one personal account across Gmail, Calendar and Sheets.");
+    await t.test("two workspace members connect Gmail and see only their own mailbox without provider setup", async () => {
+      const first = await memberMailbox(browser, page, origin, provider, "marin", 390);
+      const second = await memberMailbox(browser, page, origin, provider, "drew", 1366);
+      assert.equal(new Set([first, second, google.id]).size, 3);
+    });
     await connectOAuth(page, origin, "notion", "notion", "notion", "Notion fixture");
 
     const microsoft = await connectOAuth(page, origin, "microsoft-365", "microsoft", "microsoft", "Microsoft fixture");
