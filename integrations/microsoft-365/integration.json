@@ -3,7 +3,7 @@
   "title": "Microsoft 365",
   "description": "Read and send Outlook email, schedule events and browse OneDrive files.",
   "version": "0.1.3",
-  "onboarding": "Register a web app in Microsoft Entra. Start with read access. Add permissions to the same account for drafts, sending or calendar changes. Your organization may require admin consent.",
+  "onboarding": "Sign in to read mail, calendars, and file details. Add permissions to the same account to save drafts, send mail, or create events. Administrators can use one web app in Microsoft Entra. Your organization may require admin consent.",
   "docs": [
     "https://learn.microsoft.com/en-us/graph/overview",
     "https://learn.microsoft.com/en-us/graph/paging",

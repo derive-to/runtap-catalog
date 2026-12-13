@@ -3,7 +3,7 @@
   "title": "Notion",
   "description": "Search pages, query databases and add notes to shared workspaces.",
   "version": "0.1.2",
-  "onboarding": "Use a public Notion integration and select the pages to share during authorization. Enable Read, Insert and Update content as needed.",
+  "onboarding": "Sign in to Notion and select the pages to share. Administrators can use a public Notion integration with Read, Insert, and Update content permissions as needed.",
   "docs": [
     "https://developers.notion.com/reference/intro",
     "https://developers.notion.com/docs/upgrade-guide-2025-09-03",

@@ -3,7 +3,7 @@
   "title": "Jira",
   "description": "Search Jira Cloud issues, post comments and move work through a workflow.",
   "version": "0.1.3",
-  "onboarding": "Use an Atlassian OAuth 2.0 app with Jira and User Identity API permissions. Connect your account and list your sites. Add publishing access only to make changes.",
+  "onboarding": "Sign in to Atlassian and list your sites. Choose “Create issues, change status, or comment” to make changes. Administrators can reuse an Atlassian app with Jira and User Identity API permissions.",
   "docs": [
     "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
     "https://developer.atlassian.com/cloud/jira/platform/rest/v3/"

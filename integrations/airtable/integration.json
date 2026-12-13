@@ -3,7 +3,7 @@
   "title": "Airtable",
   "description": "Find a base, inspect its tables and fields, then read or update records.",
   "version": "0.1.3",
-  "onboarding": "Register an Airtable OAuth integration with the Runtap callback URL and grant access to the bases you need. Enable schema.bases:read and data.records:read. Add data.records:write to publish changes.",
+  "onboarding": "Sign in to Airtable and choose the bases you need. Choose “Create and edit records” for changes. Administrators can use one Airtable integration with schema.bases:read and data.records:read. Add data.records:write for edits.",
   "docs": [
     "https://airtable.com/developers/web/api/introduction",
     "https://airtable.com/developers/web/api/oauth-reference",

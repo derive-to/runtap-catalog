@@ -3,7 +3,7 @@
   "title": "Zoom",
   "description": "Schedule meetings, check attendance and find recording summaries.",
   "version": "0.1.2",
-  "onboarding": "Register a user-managed Zoom OAuth app with this callback URL. Enable the requested granular scopes. Attendance reports and cloud recordings require eligible Zoom plans.",
+  "onboarding": "Sign in to Zoom. Attendance reports and cloud recordings require eligible Zoom plans. Administrators can use a user-managed Zoom app with the requested granular scopes.",
   "docs": [
     "https://developers.zoom.us/docs/integrations/oauth/",
     "https://developers.zoom.us/docs/api/meetings/",

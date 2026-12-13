@@ -3,7 +3,7 @@
   "title": "Linear",
   "description": "Triage issues across teams and projects, post comments and update status.",
   "version": "0.1.3",
-  "onboarding": "Register a Linear OAuth application with this callback URL. Connect a workspace account to read issues. Add publishing access separately for approved changes.",
+  "onboarding": "Sign in to your Linear workspace to read issues. Choose “Create, edit, or comment on issues” to make changes. Administrators can use one Linear app for both purposes.",
   "docs": [
     "https://linear.app/developers/graphql",
     "https://linear.app/developers/oauth-2-0-authentication",

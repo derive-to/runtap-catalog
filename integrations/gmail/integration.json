@@ -3,7 +3,7 @@
   "title": "Gmail",
   "description": "Search email threads, organize messages with labels and send reviewed drafts.",
   "version": "0.1.3",
-  "onboarding": "Use a Google web client with the Gmail API enabled. Start with read access. Add compose access to save and send drafts, or organize access to change labels. Google includes broader mail access in its modify permission. Choose the same Google account to add permissions.",
+  "onboarding": "Choose “Read mail” to search your inbox. To save and send drafts or change message labels, select that purpose and authorize the same Google account. Google grants broader mail access for label changes. Administrators can reuse a Google web app with the Gmail API enabled.",
   "docs": [
     "https://developers.google.com/workspace/gmail/api/reference/rest",
     "https://developers.google.com/workspace/gmail/api/guides/drafts",

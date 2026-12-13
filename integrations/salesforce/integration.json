@@ -7,7 +7,7 @@
     "label": "Salesforce org origin",
     "suffix": ".my.salesforce.com"
   },
-  "onboarding": "Enter your Salesforce My Domain HTTPS origin. Use an External Client App with API and refresh token scopes. Select Public client only if the web server flow does not require a secret. Check your API, object and field permissions.",
+  "onboarding": "Enter your Salesforce My Domain HTTPS origin and check your API, object, and field permissions. Administrators can use an External Client App with API and refresh token scopes. Match the authentication method to the registered web server flow.",
   "docs": [
     "https://developer.salesforce.com/docs/platform/api-rest/overview",
     "https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-upsert-patch.html",

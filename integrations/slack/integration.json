@@ -3,7 +3,7 @@
   "title": "Slack",
   "description": "Read channels and threads, post updates and react to messages.",
   "version": "0.1.4",
-  "onboarding": "Slack requires an HTTPS callback. Register it in Slack under OAuth & Permissions and invite the bot to your channel. Publishing only needs chat:write. Add reading or reactions separately if you need them.",
+  "onboarding": "An editor connects the shared bot and invites it to the channel. Posting and editing messages requires only chat:write. Add reading or reactions separately. Administrators need an HTTPS Runtap address for Slack.",
   "docs": [
     "https://docs.slack.dev/reference/methods/",
     "https://docs.slack.dev/apis/web-api/rate-limits/",
