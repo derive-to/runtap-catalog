@@ -84,6 +84,9 @@ export async function providers(directory, catalog, extra = {}) {
     if (species === "notion") {
       assert.equal(headers.authorization, "Basic " + Buffer.from("journey-notion:fixture-secret").toString("base64"));
       assert.equal(headers["notion-version"], "2025-09-03");
+    } else if (species === "slack" && grant.scope.includes("channels:read")) {
+      assert.equal(headers.authorization, "Basic " + Buffer.from("journey-slack:fixture-secret").toString("base64"));
+      assert.equal(input.client_secret, undefined);
     } else {
       assert.equal(input.client_id, "journey-" + species);
       assert.equal(input.client_secret, "fixture-secret");

@@ -65,15 +65,30 @@ async function connectOAuth(page, origin, app, slot, species, label, accountId) 
   const { version, configuration } = await browserJson(page, origin, path);
   assert.match(version, /^[a-f0-9]{64}$/);
   assert.match(configuration, /^[a-f0-9]{64}$/);
-  const { authorization_url } = await browserJson(page, origin, path, "POST", {
-    version, configuration,
-    ...(accountId ? { account_id: accountId } : { label }),
-    client: {
-      client_id: "journey-" + species, client_secret: "fixture-secret",
-      authentication: species === "notion" ? "client_secret_basic" : "client_secret_post",
-    },
-  });
-  await page.goto(authorization_url);
+  if ((app === "slack" && slot === "slack") || app === "google-calendar") {
+    const params = new URLSearchParams({ app, view: "access", purpose: slot });
+    await page.goto(origin + "/apps?" + params);
+    await page.getByLabel("Client ID", { exact: true }).fill("journey-" + species);
+    const auth = page.getByLabel("Client authentication", { exact: true });
+    assert.equal(await auth.inputValue(), app === "slack" ? "client_secret_basic" : "client_secret_post");
+    await page.getByLabel("Client secret", { exact: true }).fill("fixture-secret");
+    await page.getByLabel("New account name", { exact: true }).fill(label);
+    const post = page.waitForRequest(r => new URL(r.url()).pathname === path && r.method() === "POST");
+    await page.getByRole("button", { name: "Continue to provider", exact: true }).click();
+    const submitted = (await post).postDataJSON();
+    assert.equal(submitted.version, version);
+    assert.equal(submitted.configuration, configuration);
+  } else {
+    const { authorization_url } = await browserJson(page, origin, path, "POST", {
+      version, configuration,
+      ...(accountId ? { account_id: accountId } : { label }),
+      client: {
+        client_id: "journey-" + species, client_secret: "fixture-secret",
+        authentication: species === "notion" ? "client_secret_basic" : "client_secret_post",
+      },
+    });
+    await page.goto(authorization_url);
+  }
   await page.getByText("Your account is connected.", { exact: true }).waitFor();
   const accounts = await browserJson(page, origin, "/api/accounts");
   const account = accounts.find(account => account.label === label);

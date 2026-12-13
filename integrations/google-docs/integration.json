@@ -2,11 +2,12 @@
   "id": "google-docs",
   "title": "Google Docs",
   "description": "Read document tabs, create documents and edit text with revision checks.",
-  "version": "0.1.2",
-  "onboarding": "Use a Google OAuth web client with Docs API enabled. Connect google to read documents. Add google_write to create documents or edit their content.",
+  "version": "0.1.3",
+  "onboarding": "Use a Google web client with the Docs API enabled. Start with read access. Add write access to create or edit documents. Choose the same Google account to add permissions.",
   "docs": [
     "https://developers.google.com/workspace/docs/api/reference/rest",
-    "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate"
+    "https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate",
+    "https://developers.google.com/identity/protocols/oauth2/web-server"
   ],
   "capabilities": [
     "append_text",

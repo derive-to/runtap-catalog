@@ -46,6 +46,7 @@ function message(input: { to: readonly string[]; cc?: readonly string[]; bcc?: r
 function microsoftAccount(...scopes: string[]): AccountSlot {
   return { scope: "personal", origin, oauth: {
     authorizationEndpoint: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+    clientAuthentication: "client_secret_post",
     tokenEndpoint: "https://login.microsoftonline.com/common/oauth2/v2.0/token",
     scopes: ["offline_access", "User.Read", ...scopes],
     optionalScopes: ["offline_access"],

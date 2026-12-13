@@ -9,6 +9,7 @@ export function atlassianAccount(...scopes: string[]): AccountSlot {
     origin, scope: "personal",
     oauth: {
       authorizationEndpoint: "https://auth.atlassian.com/authorize",
+      clientAuthentication: "client_secret_post",
       tokenEndpoint: "https://auth.atlassian.com/oauth/token",
       authorizationParameters: { audience: "api.atlassian.com", prompt: "consent" },
       tokenRequestFormat: "json", profileEndpoint: origin + "/me", identityField: "account_id",

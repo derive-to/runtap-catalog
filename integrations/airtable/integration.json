@@ -2,12 +2,13 @@
   "id": "airtable",
   "title": "Airtable",
   "description": "Find a base, inspect its tables and fields, then read or update records.",
-  "version": "0.1.2",
-  "onboarding": "Register an Airtable OAuth integration with the Runtap redirect URL, add its credentials, and grant access to your chosen bases. Enable schema.bases:read, data.records:read, and data.records:write. Connect the publishing slot separately for approved changes.",
+  "version": "0.1.3",
+  "onboarding": "Register an Airtable OAuth integration with the Runtap callback URL and grant access to the bases you need. Enable schema.bases:read and data.records:read. Add data.records:write to publish changes.",
   "docs": [
     "https://airtable.com/developers/web/api/introduction",
     "https://airtable.com/developers/web/api/oauth-reference",
-    "https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-server"
+    "https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-server",
+    "https://github.com/Airtable/oauth-example/blob/main/index.js"
   ],
   "capabilities": [
     "create_record",

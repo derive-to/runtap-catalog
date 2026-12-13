@@ -23,6 +23,7 @@ const defaultProperties = {
 
 const reader = { scope: "personal", origin, oauth: {
     authorizationEndpoint: "https://app.hubspot.com/oauth/authorize",
+    clientAuthentication: "client_secret_post",
     tokenEndpoint: origin + "/oauth/" + version + "/token",
     scopes: objectTypes.map(type => "crm.objects." + type + ".read"),
   } } as const;

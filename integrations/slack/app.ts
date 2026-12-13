@@ -51,6 +51,7 @@ function bot(...scopes: string[]) {
     origin, scope: "app",
     oauth: {
       authorizationEndpoint: origin + "/oauth/v2/authorize",
+      clientAuthentication: "client_secret_basic",
       tokenEndpoint: origin + "/api/oauth.v2.access",
       scopeSeparator: ",",
       tokenType: "bot",

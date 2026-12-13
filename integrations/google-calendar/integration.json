@@ -2,11 +2,12 @@
   "id": "google-calendar",
   "title": "Google Calendar",
   "description": "Find open times, schedule meetings and update invitations.",
-  "version": "0.1.2",
-  "onboarding": "Use a Google OAuth web client with Calendar API enabled. Connect google to read calendars, events and availability. Add google_write for event changes and invitations.",
+  "version": "0.1.3",
+  "onboarding": "Use a Google web client with the Calendar API enabled. Read calendars, events and availability. Add write access to change events or send invitations. Choose the same Google account to add permissions.",
   "docs": [
     "https://developers.google.com/workspace/calendar/api/v3/reference",
-    "https://developers.google.com/workspace/calendar/api/guides/sync"
+    "https://developers.google.com/workspace/calendar/api/guides/sync",
+    "https://developers.google.com/identity/protocols/oauth2/web-server"
   ],
   "capabilities": [
     "create_event",

@@ -28,6 +28,7 @@ export default defineApp({
   name: "Notion",
   accounts: { notion: { scope: "personal", origin, oauth: {
     authorizationEndpoint: "https://api.notion.com/v1/oauth/authorize",
+    clientAuthentication: "client_secret_basic",
     tokenEndpoint: "https://api.notion.com/v1/oauth/token",
     tokenRequestFormat: "json",
     tokenHeaders: { "Notion-Version": notionVersion },

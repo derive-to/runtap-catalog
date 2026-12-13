@@ -41,9 +41,9 @@ The [workflow tests](../journeys/README.md) cover browser approvals, real MCP cl
 
 Find a base, inspect its tables and fields, then read or update records.
 
-Register an Airtable OAuth integration with the Runtap redirect URL, add its credentials, and grant access to your chosen bases. Enable schema.bases:read, data.records:read, and data.records:write. Connect the publishing slot separately for approved changes.
+Register an Airtable OAuth integration with the Runtap callback URL and grant access to the bases you need. Enable schema.bases:read and data.records:read. Add data.records:write to publish changes.
 
-[API 1](https://airtable.com/developers/web/api/introduction) · [API 2](https://airtable.com/developers/web/api/oauth-reference) · [API 3](https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-server)
+[API 1](https://airtable.com/developers/web/api/introduction) · [API 2](https://airtable.com/developers/web/api/oauth-reference) · [API 3](https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-server) · [API 4](https://github.com/Airtable/oauth-example/blob/main/index.js)
 
 **skills** manage_records
 
@@ -81,7 +81,7 @@ Connect a Cloudflare API token limited to the intended accounts and zones. Grant
 
 Search Confluence Cloud spaces, read pages and publish updates.
 
-Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Confluence and User Identity API permissions and the Runtap redirect URL. Connect your Atlassian account and run list_sites. Add publishing access only when you need to make changes.
+Use an Atlassian OAuth 2.0 app with Confluence and User Identity API permissions. Connect your account and list your sites. Add publishing access only to make changes.
 
 [API 1](https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/) · [API 2](https://developer.atlassian.com/cloud/confluence/rest/v2/) · [API 3](https://developer.atlassian.com/cloud/confluence/advanced-searching-using-cql/)
 
@@ -121,7 +121,7 @@ Create a Discord app and add its bot to a server. Grant View Channel, Read Messa
 
 Browse design files and versions, render layer previews and leave comments.
 
-Configure a private Figma OAuth app (public apps cannot request folders:read) with the Runtap redirect URL. Add its client ID and secret using client_secret_basic authentication. Connect a Figma user with access to the files and folders you want to inspect.
+Register a private Figma OAuth app with this callback URL. Public apps cannot request folders:read. Choose a Figma account that can open the files and folders you want to inspect.
 
 [API 1](https://developers.figma.com/docs/rest-api/oauth-apps/) · [API 2](https://developers.figma.com/docs/rest-api/scopes/) · [API 3](https://github.com/figma/rest-api-spec) · [API 4](https://developers.figma.com/docs/figma-mcp-server/)
 
@@ -198,9 +198,9 @@ Connect a GitLab.com personal access token. Use read_api for read-only access or
 
 Search email threads, organize messages with labels and send reviewed drafts.
 
-Use a Google OAuth web client with Gmail API enabled. Connect google to read mail, google_compose to save and send drafts, or google_organize for label changes using Gmail's modify grant. Select the same saved identity to add access.
+Use a Google web client with the Gmail API enabled. Start with read access. Add compose access to save and send drafts, or organize access to change labels. Google includes broader mail access in its modify permission. Choose the same Google account to add permissions.
 
-[API 1](https://developers.google.com/workspace/gmail/api/reference/rest) · [API 2](https://developers.google.com/workspace/gmail/api/guides/drafts) · [API 3](https://developers.google.com/workspace/gmail/api/guides/sync)
+[API 1](https://developers.google.com/workspace/gmail/api/reference/rest) · [API 2](https://developers.google.com/workspace/gmail/api/guides/drafts) · [API 3](https://developers.google.com/workspace/gmail/api/guides/sync) · [API 4](https://developers.google.com/identity/protocols/oauth2/web-server)
 
 **skills** correspondence
 
@@ -222,9 +222,9 @@ Use a Google OAuth web client with Gmail API enabled. Connect google to read mai
 
 Find open times, schedule meetings and update invitations.
 
-Use a Google OAuth web client with Calendar API enabled. Connect google to read calendars, events and availability. Add google_write for event changes and invitations.
+Use a Google web client with the Calendar API enabled. Read calendars, events and availability. Add write access to change events or send invitations. Choose the same Google account to add permissions.
 
-[API 1](https://developers.google.com/workspace/calendar/api/v3/reference) · [API 2](https://developers.google.com/workspace/calendar/api/guides/sync)
+[API 1](https://developers.google.com/workspace/calendar/api/v3/reference) · [API 2](https://developers.google.com/workspace/calendar/api/guides/sync) · [API 3](https://developers.google.com/identity/protocols/oauth2/web-server)
 
 **skills** planning
 
@@ -243,9 +243,9 @@ Use a Google OAuth web client with Calendar API enabled. Connect google to read 
 
 Read document tabs, create documents and edit text with revision checks.
 
-Use a Google OAuth web client with Docs API enabled. Connect google to read documents. Add google_write to create documents or edit their content.
+Use a Google web client with the Docs API enabled. Start with read access. Add write access to create or edit documents. Choose the same Google account to add permissions.
 
-[API 1](https://developers.google.com/workspace/docs/api/reference/rest) · [API 2](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate)
+[API 1](https://developers.google.com/workspace/docs/api/reference/rest) · [API 2](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate) · [API 3](https://developers.google.com/identity/protocols/oauth2/web-server)
 
 **skills** writing
 
@@ -261,9 +261,9 @@ Use a Google OAuth web client with Docs API enabled. Connect google to read docu
 
 Search personal and shared drives, export files and track changes.
 
-Use a Google OAuth web client with Drive API enabled. Connect google to read personal or shared drives. Add google_write to create folders and move or trash files.
+Use a Google web client with the Drive API enabled. Read personal and shared drives. Add write access to create folders or move files to the trash. Choose the same Google account to add permissions.
 
-[API 1](https://developers.google.com/workspace/drive/api/reference/rest/v3) · [API 2](https://developers.google.com/workspace/drive/api/guides/manage-changes) · [API 3](https://developers.google.com/workspace/drive/api/guides/ref-export-formats)
+[API 1](https://developers.google.com/workspace/drive/api/reference/rest/v3) · [API 2](https://developers.google.com/workspace/drive/api/guides/manage-changes) · [API 3](https://developers.google.com/workspace/drive/api/guides/ref-export-formats) · [API 4](https://developers.google.com/identity/protocols/oauth2/web-server)
 
 **skills** files
 
@@ -283,9 +283,9 @@ Use a Google OAuth web client with Drive API enabled. Connect google to read per
 
 Read spreadsheet reports, append rows and update cells across tabs.
 
-Use a Google OAuth web client with Sheets API enabled. Connect google to read spreadsheets and reports. Add google_write to create workbooks or edit sheets.
+Use a Google web client with the Sheets API enabled. Read spreadsheets and reports. Add write access to create workbooks or edit sheets. Choose the same Google account to add permissions.
 
-[API 1](https://developers.google.com/workspace/sheets/api/reference/rest) · [API 2](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append)
+[API 1](https://developers.google.com/workspace/sheets/api/reference/rest) · [API 2](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append) · [API 3](https://developers.google.com/identity/protocols/oauth2/web-server)
 
 **skills** reporting
 
@@ -326,9 +326,9 @@ Connect a project-specific Hetzner Cloud API token. Use a read-only token for in
 
 Find and update CRM contacts, companies and deals. Check deal pipeline stages.
 
-Connect an authorized HubSpot account using an OAuth app granted read and write scopes for contacts, companies and deals. Connect the publishing slot separately for approved changes.
+Register a HubSpot OAuth app for the contacts, companies and deals you need. Start with read access. Add publishing access to make approved changes.
 
-[API 1](https://developers.hubspot.com/docs/api-reference/latest/overview) · [API 2](https://developers.hubspot.com/blog/date-based-api-versioning-migration-playbook)
+[API 1](https://developers.hubspot.com/docs/api-reference/latest/overview) · [API 2](https://developers.hubspot.com/blog/date-based-api-versioning-migration-playbook) · [API 3](https://developers.hubspot.com/docs/api-reference/auth-oauth-v1/guide)
 
 **skills** crm
 
@@ -345,7 +345,7 @@ Connect an authorized HubSpot account using an OAuth app granted read and write 
 
 Search Jira Cloud issues, post comments and move work through a workflow.
 
-Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Jira and User Identity API permissions and the Runtap redirect URL. Connect your Atlassian account and run list_sites. Add publishing access only when you need to make changes.
+Use an Atlassian OAuth 2.0 app with Jira and User Identity API permissions. Connect your account and list your sites. Add publishing access only to make changes.
 
 [API 1](https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/) · [API 2](https://developer.atlassian.com/cloud/jira/platform/rest/v3/)
 
@@ -367,7 +367,7 @@ Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Jir
 
 Triage issues across teams and projects, post comments and update status.
 
-Register an OAuth application in Linear using the redirect URL shown by Runtap. Add the client ID and secret, then connect a workspace account with read access. Connect the publishing slot separately for approved changes.
+Register a Linear OAuth application with this callback URL. Connect a workspace account to read issues. Add publishing access separately for approved changes.
 
 [API 1](https://linear.app/developers/graphql) · [API 2](https://linear.app/developers/oauth-2-0-authentication) · [API 3](https://github.com/linear/linear/blob/master/packages/sdk/src/schema.graphql) · [API 4](https://linear.app/docs/mcp)
 
@@ -389,9 +389,9 @@ Register an OAuth application in Linear using the redirect URL shown by Runtap. 
 
 Read and send Outlook email, schedule events and browse OneDrive files.
 
-Use a Microsoft Entra web app registration. Connect microsoft for read access. Add microsoft_draft, microsoft_send or microsoft_calendar_write to the same account only as needed. Your tenant may require administrative consent.
+Register a web app in Microsoft Entra. Start with read access. Add permissions to the same account for drafts, sending or calendar changes. Your organization may require admin consent.
 
-[API 1](https://learn.microsoft.com/en-us/graph/overview) · [API 2](https://learn.microsoft.com/en-us/graph/paging) · [API 3](https://learn.microsoft.com/en-us/graph/permissions-reference)
+[API 1](https://learn.microsoft.com/en-us/graph/overview) · [API 2](https://learn.microsoft.com/en-us/graph/paging) · [API 3](https://learn.microsoft.com/en-us/graph/permissions-reference) · [API 4](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow)
 
 **skills** outlook
 
@@ -413,7 +413,7 @@ Use a Microsoft Entra web app registration. Connect microsoft for read access. A
 
 Search pages, query databases and add notes to shared workspaces.
 
-Connect using a public Notion integration and select the target pages during authorization. Enable Read, Insert and Update content capabilities for that integration.
+Use a public Notion integration and select the pages to share during authorization. Enable Read, Insert and Update content as needed.
 
 [API 1](https://developers.notion.com/reference/intro) · [API 2](https://developers.notion.com/docs/upgrade-guide-2025-09-03) · [API 3](https://developers.notion.com/docs/authorization)
 
@@ -472,9 +472,9 @@ Select your PostHog Cloud region and connect a personal API key limited to the i
 
 Query CRM records, inspect object fields and sync changes by external ID.
 
-Enter your Salesforce My Domain HTTPS origin. Connect via a Salesforce External Client App with API and refresh token scopes. The user must have API access and permission for selected objects and fields.
+Enter your Salesforce My Domain HTTPS origin. Use an External Client App with API and refresh token scopes. Select Public client only if the web server flow does not require a secret. Check your API, object and field permissions.
 
-[API 1](https://developer.salesforce.com/docs/platform/api-rest/overview) · [API 2](https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-upsert-patch.html)
+[API 1](https://developer.salesforce.com/docs/platform/api-rest/overview) · [API 2](https://developer.salesforce.com/docs/platform/api-rest/guide/resources-sobject-upsert-patch.html) · [API 3](https://developer.salesforce.com/docs/analytics/sdk/guide/sdk-access-token.md)
 
 **skills** crm
 
@@ -514,9 +514,9 @@ Connect a Sentry bearer token with event:read, project:read, and org:read scopes
 
 Read channels and threads, post updates and react to messages.
 
-Register a Slack app with Runtap’s redirect URL and invite its bot to the channel. To send a report, connect publishing with chat:write. Connect reading only to browse conversations, or reactions to add emoji. You can reuse the same Slack workspace.
+Slack requires an HTTPS callback. Register it in Slack under OAuth & Permissions and invite the bot to your channel. Publishing only needs chat:write. Add reading or reactions separately if you need them.
 
-[API 1](https://docs.slack.dev/reference/methods/) · [API 2](https://docs.slack.dev/apis/web-api/rate-limits/) · [API 3](https://docs.slack.dev/authentication/verifying-requests-from-slack/) · [API 4](https://docs.slack.dev/ai/slack-mcp-server/)
+[API 1](https://docs.slack.dev/reference/methods/) · [API 2](https://docs.slack.dev/apis/web-api/rate-limits/) · [API 3](https://docs.slack.dev/authentication/verifying-requests-from-slack/) · [API 4](https://docs.slack.dev/ai/slack-mcp-server/) · [API 5](https://docs.slack.dev/reference/methods/oauth.v2.access/)
 
 **skills** coordination
 
@@ -627,7 +627,7 @@ Connect a Vercel access token scoped to the intended team. Use the team ID to se
 
 Schedule meetings, check attendance and find recording summaries.
 
-Register a user-managed Zoom OAuth app with the Runtap redirect URL and add its client ID and secret using client_secret_basic authentication. Enable the requested granular scopes. Attendance and cloud recordings require eligible Zoom plans.
+Register a user-managed Zoom OAuth app with this callback URL. Enable the requested granular scopes. Attendance reports and cloud recordings require eligible Zoom plans.
 
 [API 1](https://developers.zoom.us/docs/integrations/oauth/) · [API 2](https://developers.zoom.us/docs/api/meetings/) · [API 3](https://developers.zoom.us/docs/mcp/zoom-meetings-mcp-server/)
 

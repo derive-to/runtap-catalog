@@ -18,6 +18,7 @@ export default defineApp({
   name: "Salesforce",
   accounts: { salesforce: { scope: "personal", origin, oauth: {
     authorizationEndpoint: origin + "/services/oauth2/authorize",
+    clientAuthentication: "client_secret_post",
     tokenEndpoint: origin + "/services/oauth2/token",
     scopes: ["api", "refresh_token"],
   } } },

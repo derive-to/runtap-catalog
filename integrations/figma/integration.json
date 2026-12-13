@@ -2,8 +2,8 @@
   "id": "figma",
   "title": "Figma",
   "description": "Browse design files and versions, render layer previews and leave comments.",
-  "version": "0.1.1",
-  "onboarding": "Configure a private Figma OAuth app (public apps cannot request folders:read) with the Runtap redirect URL. Add its client ID and secret using client_secret_basic authentication. Connect a Figma user with access to the files and folders you want to inspect.",
+  "version": "0.1.2",
+  "onboarding": "Register a private Figma OAuth app with this callback URL. Public apps cannot request folders:read. Choose a Figma account that can open the files and folders you want to inspect.",
   "docs": [
     "https://developers.figma.com/docs/rest-api/oauth-apps/",
     "https://developers.figma.com/docs/rest-api/scopes/",

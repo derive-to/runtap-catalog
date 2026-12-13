@@ -2,8 +2,8 @@
   "id": "confluence",
   "title": "Confluence",
   "description": "Search Confluence Cloud spaces, read pages and publish updates.",
-  "version": "0.1.2",
-  "onboarding": "Have your Runtap operator configure a shared Atlassian OAuth 2.0 client with Confluence and User Identity API permissions and the Runtap redirect URL. Connect your Atlassian account and run list_sites. Add publishing access only when you need to make changes.",
+  "version": "0.1.3",
+  "onboarding": "Use an Atlassian OAuth 2.0 app with Confluence and User Identity API permissions. Connect your account and list your sites. Add publishing access only to make changes.",
   "docs": [
     "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
     "https://developer.atlassian.com/cloud/confluence/rest/v2/",

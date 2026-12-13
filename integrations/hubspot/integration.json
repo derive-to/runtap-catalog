@@ -2,11 +2,12 @@
   "id": "hubspot",
   "title": "HubSpot",
   "description": "Find and update CRM contacts, companies and deals. Check deal pipeline stages.",
-  "version": "0.1.2",
-  "onboarding": "Connect an authorized HubSpot account using an OAuth app granted read and write scopes for contacts, companies and deals. Connect the publishing slot separately for approved changes.",
+  "version": "0.1.3",
+  "onboarding": "Register a HubSpot OAuth app for the contacts, companies and deals you need. Start with read access. Add publishing access to make approved changes.",
   "docs": [
     "https://developers.hubspot.com/docs/api-reference/latest/overview",
-    "https://developers.hubspot.com/blog/date-based-api-versioning-migration-playbook"
+    "https://developers.hubspot.com/blog/date-based-api-versioning-migration-playbook",
+    "https://developers.hubspot.com/docs/api-reference/auth-oauth-v1/guide"
   ],
   "capabilities": [
     "create_record",

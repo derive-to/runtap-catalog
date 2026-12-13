@@ -49,6 +49,7 @@ const reader = {
       origin, scope: "personal",
       oauth: {
         authorizationEndpoint: "https://linear.app/oauth/authorize",
+        clientAuthentication: "client_secret_post",
         tokenEndpoint: origin + "/oauth/token",
         scopes: ["read"],
         scopeSeparator: ",",

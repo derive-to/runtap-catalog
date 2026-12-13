@@ -15,6 +15,7 @@ export default defineApp({
     origin, scope: "personal",
     oauth: {
       authorizationEndpoint: "https://www.figma.com/oauth",
+      clientAuthentication: "client_secret_basic",
       tokenEndpoint: root + "/oauth/token",
       scopes: ["current_user:read", "file_content:read", "file_comments:read", "file_comments:write", "file_versions:read", "folders:read"],
       profileEndpoint: root + "/me", identityField: "id",

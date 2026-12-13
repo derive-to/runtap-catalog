@@ -2,8 +2,8 @@
   "id": "linear",
   "title": "Linear",
   "description": "Triage issues across teams and projects, post comments and update status.",
-  "version": "0.1.2",
-  "onboarding": "Register an OAuth application in Linear using the redirect URL shown by Runtap. Add the client ID and secret, then connect a workspace account with read access. Connect the publishing slot separately for approved changes.",
+  "version": "0.1.3",
+  "onboarding": "Register a Linear OAuth application with this callback URL. Connect a workspace account to read issues. Add publishing access separately for approved changes.",
   "docs": [
     "https://linear.app/developers/graphql",
     "https://linear.app/developers/oauth-2-0-authentication",

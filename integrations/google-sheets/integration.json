@@ -2,11 +2,12 @@
   "id": "google-sheets",
   "title": "Google Sheets",
   "description": "Read spreadsheet reports, append rows and update cells across tabs.",
-  "version": "0.1.2",
-  "onboarding": "Use a Google OAuth web client with Sheets API enabled. Connect google to read spreadsheets and reports. Add google_write to create workbooks or edit sheets.",
+  "version": "0.1.3",
+  "onboarding": "Use a Google web client with the Sheets API enabled. Read spreadsheets and reports. Add write access to create workbooks or edit sheets. Choose the same Google account to add permissions.",
   "docs": [
     "https://developers.google.com/workspace/sheets/api/reference/rest",
-    "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append"
+    "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append",
+    "https://developers.google.com/identity/protocols/oauth2/web-server"
   ],
   "capabilities": [
     "add_sheet",

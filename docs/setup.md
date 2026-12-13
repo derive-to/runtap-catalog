@@ -44,8 +44,9 @@ Limit access to provider URL logs because the token is part of the URL.
 1. In **Connect with OAuth**, select a saved account or give a new one
    a recognizable name. If an **OAuth client** is offered, select it.
 2. When entering a client manually, register the exact **Provider callback URL**
-   shown for this instance at the provider. Enter the client ID, token endpoint
-   authentication method and secret if required.
+   shown for this instance at the provider. Enter the client ID and any
+   required secret. The integration can preselect **Client authentication**.
+   Change it only if your registered client needs another method.
 3. Choose **Continue to provider** and review the requested access. To add
    a write permission, change **Account purpose** and select the same account
    if the provider and integration support it.
@@ -62,6 +63,12 @@ For Gmail, connect read access and call `search_messages` with
 `{"query":"newer_than:7d","pageSize":5}`. Grant compose access to prepare
 and send drafts or organize access to change labels. Choose the same
 saved Google account to add a permission for that identity.
+
+For Slack, [register the HTTPS callback](https://docs.slack.dev/authentication/installing-with-oauth/)
+of a self-hosted instance. Slack does not accept a local HTTP callback. Use
+[Client secret (Basic)](https://docs.slack.dev/reference/methods/oauth.v2.access/)
+and invite the bot to your channel. Choose **Publishing** to post an approved
+message by channel ID. Add read access to find a channel by name.
 
 ## Resolve setup errors
 

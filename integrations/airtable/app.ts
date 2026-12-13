@@ -14,6 +14,7 @@ const reader = {
     origin, scope: "personal",
     oauth: {
       authorizationEndpoint: "https://airtable.com/oauth2/v1/authorize",
+      clientAuthentication: "client_secret_basic",
       tokenEndpoint: "https://airtable.com/oauth2/v1/token",
       scopes: ["schema.bases:read", "data.records:read"],
       profileEndpoint: base + "/meta/whoami",

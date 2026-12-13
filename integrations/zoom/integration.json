@@ -2,8 +2,8 @@
   "id": "zoom",
   "title": "Zoom",
   "description": "Schedule meetings, check attendance and find recording summaries.",
-  "version": "0.1.1",
-  "onboarding": "Register a user-managed Zoom OAuth app with the Runtap redirect URL and add its client ID and secret using client_secret_basic authentication. Enable the requested granular scopes. Attendance and cloud recordings require eligible Zoom plans.",
+  "version": "0.1.2",
+  "onboarding": "Register a user-managed Zoom OAuth app with this callback URL. Enable the requested granular scopes. Attendance reports and cloud recordings require eligible Zoom plans.",
   "docs": [
     "https://developers.zoom.us/docs/integrations/oauth/",
     "https://developers.zoom.us/docs/api/meetings/",

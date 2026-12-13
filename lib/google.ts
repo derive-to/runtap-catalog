@@ -4,6 +4,7 @@ export function googleAccount(origin: string, ...scopes: string[]): AccountSlot 
   return {
     scope: "personal", origin, oauth: {
       authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+      clientAuthentication: "client_secret_post",
       tokenEndpoint: "https://oauth2.googleapis.com/token",
       authorizationParameters: { access_type: "offline", prompt: "consent" },
       allowedOrigins: [

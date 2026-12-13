@@ -36,6 +36,7 @@ export default defineApp({
     origin, scope: "personal",
     oauth: {
       authorizationEndpoint: access.authorize,
+      clientAuthentication: "client_secret_basic",
       tokenEndpoint: access.token,
       profileEndpoint: me,
       identityField: "id",
