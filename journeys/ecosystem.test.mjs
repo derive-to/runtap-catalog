@@ -65,19 +65,54 @@ async function connectOAuth(page, origin, app, slot, species, label, accountId) 
   const { version, configuration } = await browserJson(page, origin, path);
   assert.match(version, /^[a-f0-9]{64}$/);
   assert.match(configuration, /^[a-f0-9]{64}$/);
-  if ((app === "slack" && slot === "slack") || app === "google-calendar") {
+  if (species === "google" || (app === "slack" && slot === "slack")) {
     const params = new URLSearchParams({ app, view: "access", purpose: slot });
     await page.goto(origin + "/apps?" + params);
-    await page.getByLabel("Client ID", { exact: true }).fill("journey-" + species);
-    const auth = page.getByLabel("Client authentication", { exact: true });
-    assert.equal(await auth.inputValue(), app === "slack" ? "client_secret_basic" : "client_secret_post");
-    await page.getByLabel("Client secret", { exact: true }).fill("fixture-secret");
-    await page.getByLabel("New account name", { exact: true }).fill(label);
+    const button = name => page.getByRole("button", { name, exact: true });
+    const field = name => page.getByLabel(name, { exact: true });
+    let action = "Continue to provider";
+    let setup;
+    if (species === "google") {
+      const expected = await browserJson(page, origin, path);
+      assert.deepEqual(expected.clients, []);
+      assert.equal(await field("Client authentication").inputValue(), "client_secret_post");
+      await button("Set up for workspace").click();
+      const form = page.locator("#provider-client-form");
+      await form.waitFor();
+      assert.equal(await field("Provider callback URL").inputValue(), expected.redirect_uri);
+      if (accountId) {
+        assert.equal(await form.getByLabel("Client secret", { exact: true }).count(), 0);
+        assert.equal(await form.getByLabel("Client ID", { exact: true }).count(), 0);
+        setup = await field("Provider setup").inputValue();
+        assert.ok(setup);
+      } else {
+        assert.equal(await field("Client authentication").inputValue(), "client_secret_post");
+        await field("Client ID").fill("journey-google");
+        await field("Client secret").fill("fixture-secret");
+        await field("Who can connect").selectOption("everyone");
+      }
+      await button("Save setup").click();
+      action = "Connect " + integrations.find(([id]) => id === app)[1];
+      await button(action).waitFor();
+      const { clients } = await browserJson(page, origin, "/api/provider-oauth/clients");
+      assert.equal(clients.length, 1);
+      assert.equal(clients[0].audience.type, "everyone");
+      if (setup) assert.equal(clients[0].id, setup);
+      setup = { id: clients[0].id, revision: clients[0].revision };
+      if (accountId) await field("Account").selectOption(accountId);
+      else await page.getByText("Connection options", { exact: true }).click();
+    } else {
+      await field("Client ID").fill("journey-slack");
+      assert.equal(await field("Client authentication").inputValue(), "client_secret_basic");
+      await field("Client secret").fill("fixture-secret");
+    }
+    if (!accountId) await field("New account name").fill(label);
     const post = page.waitForRequest(r => new URL(r.url()).pathname === path && r.method() === "POST");
-    await page.getByRole("button", { name: "Continue to provider", exact: true }).click();
+    await button(action).click();
     const submitted = (await post).postDataJSON();
     assert.equal(submitted.version, version);
     assert.equal(submitted.configuration, configuration);
+    if (setup) assert.deepEqual(submitted.client, setup);
   } else {
     const { authorization_url } = await browserJson(page, origin, path, "POST", {
       version, configuration,
@@ -164,13 +199,14 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
     const slack = await connectOAuth(page, origin, "slack", "slack", "slack", "Slack fixture");
     const publishing = await connectOAuth(page, origin, "slack", "publishing", "slack", slack.label, slack.id);
     assert.equal(publishing.grants.length, 2);
-    const google = await connectOAuth(page, origin, "google-calendar", "google", "google", "Google fixture");
-    await connectOAuth(page, origin, "gmail", "google", "google", google.label, google.id);
+    const google = await connectOAuth(page, origin, "gmail", "google", "google", "Google fixture");
+    await connectOAuth(page, origin, "google-calendar", "google", "google", google.label, google.id);
     await connectOAuth(page, origin, "gmail", "google_compose", "google", google.label, google.id);
     await connectOAuth(page, origin, "google-sheets", "google", "google", google.label, google.id);
     const accounts = await browserJson(page, origin, "/api/accounts");
     assert.equal(accounts.filter(account => account.label === google.label).length, 1);
     assert.equal(accounts.find(account => account.id === google.id).grants.length, 4);
+    t.diagnostic("One provider registration, four Google grants, one personal account across Gmail, Calendar and Sheets.");
     await connectOAuth(page, origin, "notion", "notion", "notion", "Notion fixture");
 
     const microsoft = await connectOAuth(page, origin, "microsoft-365", "microsoft", "microsoft", "Microsoft fixture");
