@@ -45,51 +45,61 @@ export default defineApp({
   },
   tools: {
     list_customers: {
+      network: { accounts: ["billing"] },
       description: "Find billing customers by exact, case-sensitive email or creation window.",
       input: object({email, created, ...page}, []), readOnly: true,
       run: (ctx, input) => list(ctx.account("billing"), "customers", input),
     },
     get_customer: {
+      network: { accounts: ["billing"] },
       description: "Read a customer's billing contact, currency, balance and delinquency.",
       input: object({customer}, ["customer"]), readOnly: true,
       run: (ctx, input) => get(ctx.account("billing"), "customers", input.customer),
     },
     list_subscriptions: {
+      network: { accounts: ["billing"] },
       description: "Find subscriptions and cancellation dates for a customer. Use all to include canceled subscriptions.",
       input: object({ customer, status: {enum:["all","active","past_due","unpaid","trialing","canceled","incomplete","incomplete_expired","paused"]}, ...page }, ["customer"]), readOnly: true,
       run: (ctx, input) => list(ctx.account("billing"), "subscriptions", input),
     },
     list_invoices: {
+      network: { accounts: ["billing"] },
       description: "List invoices with amounts due, paid and outstanding in minor units. Filter by customer and status.",
       input: object({customer,status:{enum:["draft","open","paid","uncollectible","void"]},created,...page}, []), readOnly: true,
       run: (ctx, input) => list(ctx.account("billing"), "invoices", input),
     },
     get_invoice: {
+      network: { accounts: ["billing"] },
       description: "Look up a specific invoice and its remaining balance by invoice ID.",
       input: object({invoice:{...text("Invoice ID"),pattern:"^in_[A-Za-z0-9]+$"}},["invoice"]), readOnly:true,
       run: (ctx, {invoice}) => get(ctx.account("billing"), "invoices", invoice),
     },
     list_payments: {
+      network: { accounts: ["billing"] },
       description: "List payment intents with status, amount received and latest charge. Filter by customer or creation time.",
       input: object({customer,created,...page}, []), readOnly: true,
       run: (ctx, input) => list(ctx.account("billing"), "payment_intents", input),
     },
     get_payment: {
+      network: { accounts: ["billing"] },
       description: "Inspect one payment intent without exposing payment secrets.",
       input: object({payment:{...text("Payment intent ID"),pattern:"^pi_[A-Za-z0-9]+$"}}, ["payment"]), readOnly: true,
       run: (ctx, {payment}) => get(ctx.account("billing"), "payment_intents", payment),
     },
     list_disputes: {
+      network: { accounts: ["billing"] },
       description: "Review charge disputes, reasons and current states, optionally since a Unix timestamp.",
       input: object({created,...page}, []), readOnly: true,
       run: (ctx, input) => list(ctx.account("billing"), "disputes", input),
     },
     list_refunds: {
+      network: { accounts: ["billing"] },
       description: "Reconcile refund amounts, reasons and status for a payment intent.",
       input: object({payment:{...text("Payment intent ID"),pattern:"^pi_[A-Za-z0-9]+$"},...page}, ["payment"]), readOnly: true,
       run: (ctx, {payment,...rest}) => list(ctx.account("billing"), "refunds", {...rest,payment_intent:payment}),
     },
     balance: {
+      network: { accounts: ["billing"] },
       description: "Read available and pending balances grouped by currency, in minor units.",
       input: object({}, []), readOnly: true,
       async run(ctx) {
@@ -98,6 +108,7 @@ export default defineApp({
       },
     },
     update_contact: {
+      network: { accounts: ["billing"] },
       description: "Change the billing email for the specified customer after review. Future receipts may use this address.",
       input: object({customer,email}, ["customer","email"]), approval: true,
       async run(ctx, {customer,email}) {

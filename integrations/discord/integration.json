@@ -2,7 +2,7 @@
   "id": "discord",
   "title": "Discord",
   "description": "Read channel history and post or edit messages as a Discord bot.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Create a Discord app and add its bot to a server. Grant View Channel, Read Message History and Send Messages where needed, and enable the Message Content privileged intent if your bot is eligible. Paste the raw bot token into the app account.",
   "docs": [
     "https://docs.discord.com/developers/reference",

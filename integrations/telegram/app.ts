@@ -35,15 +35,18 @@ export default defineApp({
   } },
   tools: {
     get_bot: {
+      network: { accounts: ["bot"] },
       readOnly: true, description: "Identify the connected bot and its messaging capabilities.",
       input: object({}, []), run: ctx => call<Bot>(ctx.account("bot"), "getMe"),
     },
     get_chat: {
+      network: { accounts: ["bot"] },
       readOnly: true, description: "Inspect chat details, type and permissions before sending.",
       input: object({ chatId }, ["chatId"]),
       run: (ctx, { chatId }) => call(ctx.account("bot"), "getChat", { chat_id: chatId }),
     },
     count_members: {
+      network: { accounts: ["bot"] },
       readOnly: true, description: "Count the members of a Telegram chat.",
       input: object({ chatId }, ["chatId"]),
       async run(ctx, { chatId }) {
@@ -51,11 +54,13 @@ export default defineApp({
       },
     },
     list_administrators: {
+      network: { accounts: ["bot"] },
       readOnly: true, description: "List chat administrators and their moderation permissions.",
       input: object({ chatId }, ["chatId"]),
       run: (ctx, { chatId }) => call(ctx.account("bot"), "getChatAdministrators", { chat_id: chatId }),
     },
     send_message: {
+      network: { accounts: ["bot"] },
       approval: true, description: "Post plain text to a chat or reply to a specific message, without a link preview.",
       input: object({ chatId, text: content, replyTo: messageId, threadId: integer("Forum topic ID", 1, 2147483647) }, ["chatId", "text"]),
       run: (ctx, { chatId, text, replyTo, threadId }) => message(ctx.account("bot"), "sendMessage", {
@@ -64,6 +69,7 @@ export default defineApp({
       }),
     },
     edit_message: {
+      network: { accounts: ["bot"] },
       approval: true, description: "Replace the text of a message sent by this bot.",
       input: object({ chatId, messageId, text: content }, ["chatId", "messageId", "text"]),
       run: (ctx, { chatId, messageId, text }) => message(ctx.account("bot"), "editMessageText", {

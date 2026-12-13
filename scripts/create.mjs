@@ -24,7 +24,8 @@ npm run build
 \`\`\`
 
 Edit \`integrations/${id}/app.ts\` to change the tool.
-Update its fixture test and the setup text in \`integration.json\`.
+Update its test, the tool names in \`capabilities\` and the setup text in \`integration.json\`.
+List only reads that work before connecting an account in \`without_account\`.
 The build writes \`dist/index.json\` and the app file it references.
 
 ## Prepare a release
@@ -132,6 +133,8 @@ export async function create(id, destination) {
     id, title, version: "0.1.0",
     description: "Summarize incident counts for a status report.",
     onboarding: "Install the app and provide the current open and resolved incident counts.",
+    capabilities: ["summarize_incidents"],
+    without_account: ["summarize_incidents"],
     docs: [],
   };
   const config = {

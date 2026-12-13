@@ -2,7 +2,7 @@
   "id": "telegram",
   "title": "Telegram",
   "description": "Inspect chats, count members, list admins and send or edit bot messages.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Create a bot with @BotFather and add it to your chat. Connect its token at https://api.telegram.org using the path prefix bot. Telegram requires the token in request URLs, so keep provider logs private. Start a private chat with the bot before messaging.",
   "docs": [
     "https://core.telegram.org/bots/api",

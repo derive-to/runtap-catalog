@@ -2,7 +2,7 @@
   "id": "vercel",
   "title": "Vercel",
   "description": "Inspect deployment logs, redeploy a build or cancel a deployment.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Connect a Vercel access token scoped to the intended team. Use the team ID to select the project context when needed.",
   "docs": [
     "https://vercel.com/docs/rest-api",

@@ -2,7 +2,7 @@
   "id": "gitlab",
   "title": "GitLab",
   "description": "Review merge requests, track CI pipelines and manage issues on GitLab.com.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Connect a GitLab.com personal access token. Use read_api for read-only access or api when you need to create issues or post comments. For repo-scoped automation, use a project access token when your GitLab plan supports it.",
   "docs": [
     "https://docs.gitlab.com/api/rest/",

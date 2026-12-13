@@ -68,6 +68,7 @@ export default defineApp({
   },
   tools: {
     list_projects: {
+      network: { accounts: ["vercel"] },
       description: "List projects in the selected Vercel team or token's default team. Pass pagination.next as until.",
       readOnly: true,
       input: object({ teamId, until: timestamp, limit }, []),
@@ -76,6 +77,7 @@ export default defineApp({
       })),
     },
     list_deployments: {
+      network: { accounts: ["vercel"] },
       description: "Find Vercel deployments by project, environment or build state. Pass pagination.next as until.",
       readOnly: true,
       input: object({
@@ -88,12 +90,14 @@ export default defineApp({
       })),
     },
     get_deployment: {
+      network: { accounts: ["vercel"] },
       description: "Read a deployment's URL, readyState, aliases and commit metadata.",
       readOnly: true,
       input: object({ teamId, deploymentId }, ["deploymentId"]),
       run: (ctx, input) => request(ctx.account("vercel"), query(origin + "/v13/deployments/" + segment(input.deploymentId), { teamId: input.teamId })),
     },
     get_build_events: {
+      network: { accounts: ["vercel"] },
       description: "Read a bounded batch of build events and logs for a deployment. Use since and until to select a time window.",
       readOnly: true,
       input: object({ teamId, deploymentId, limit, since: timestamp, until: timestamp }, ["deploymentId"]),
@@ -102,6 +106,7 @@ export default defineApp({
       })),
     },
     redeploy: {
+      network: { accounts: ["vercel"] },
       description: "Create a new deployment from a previous deployment's source. Set production only when the production aliases should move.",
       approval: true,
       input: object({ teamId, deploymentId, projectName: text("Vercel project name"), target }, ["deploymentId", "projectName", "target"]),
@@ -110,6 +115,7 @@ export default defineApp({
       })),
     },
     cancel_deployment: {
+      network: { accounts: ["vercel"] },
       description: "Cancel a queued or in-progress Vercel deployment. Use get_deployment to verify readyState afterward.",
       approval: true,
       input: object({ teamId, deploymentId }, ["deploymentId"]),

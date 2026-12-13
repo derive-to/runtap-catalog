@@ -29,6 +29,7 @@ export default defineApp({
   skills: { data_access: { description: "Read approved PostgreSQL tables and views through PostgREST", tools: ["list_relations", "get_row", "list_rows", "insert_row"], instructions: "Discover relations available to the connected database role. Use a unique column to order stable pages and select only the columns you need. Database grants and row-level security control access." } },
   tools: {
     list_relations: {
+      network: { accounts: ["postgresql"] },
       readOnly: true, description: "List table and view endpoints visible to the linked PostgREST role.",
       input: object({}, []),
       async run(ctx) {
@@ -41,6 +42,7 @@ export default defineApp({
       },
     },
     list_rows: {
+      network: { accounts: ["postgresql"] },
       readOnly: true, description: "Page through a table or view using a stable sort column and optional typed comparison.",
       input: object({
         relation, columns, orderBy: column, descending: { type: "boolean" },
@@ -61,6 +63,7 @@ export default defineApp({
       },
     },
     get_row: {
+      network: { accounts: ["postgresql"] },
       readOnly: true, description: "Find a single row by its primary or unique key. Returns null when no row matches.",
       input: object({ relation, columns, key: column, value }, ["relation", "columns", "key", "value"]),
       async run(ctx, { relation, columns, key, value }) {
@@ -72,6 +75,7 @@ export default defineApp({
       },
     },
     insert_row: {
+      network: { accounts: ["postgresql"] },
       approval: true, description: "Insert one row and return its selected columns. Requires approval.",
       input: object({
         relation, columns, values: { type: "object", minProperties: 1, maxProperties: 50, propertyNames: column },

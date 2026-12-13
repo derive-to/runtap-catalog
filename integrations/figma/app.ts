@@ -27,16 +27,19 @@ export default defineApp({
   skills: { design_review: { description: "Inspect and review a specific Figma design", tools: ["get_file", "get_nodes", "render_nodes", "list_comments", "post_comment"], instructions: "Use the file key from the design URL. Read the file at shallow depth, then inspect selected nodes or generate previews. Comments can reply to an existing comment by ID." } },
   tools: {
     get_file: {
+      network: { accounts: ["figma"] },
       readOnly: true, description: "Read a Figma file's page and layer tree at a bounded nesting depth.",
       input: object({ fileKey, depth }, ["fileKey"]),
       run: (ctx, { fileKey, depth = 2 }) => request(ctx.account("figma"), query(file(fileKey), { depth })),
     },
     get_nodes: {
+      network: { accounts: ["figma"] },
       readOnly: true, description: "Inspect selected Figma layers without reading the full document.",
       input: object({ fileKey, nodeIds, depth }, ["fileKey", "nodeIds"]),
       run: (ctx, { fileKey, nodeIds, depth = 1 }) => request(ctx.account("figma"), query(file(fileKey) + "/nodes", { ids: nodeIds.join(","), depth })),
     },
     render_nodes: {
+      network: { accounts: ["figma"] },
       readOnly: true, description: "Render selected design layers and return the temporary preview URL for each node.",
       input: object({ fileKey, nodeIds, format: { type: "string", enum: ["png", "jpg", "svg", "pdf"] } }, ["fileKey", "nodeIds"]),
       async run(ctx, { fileKey, nodeIds, format = "png" }) {
@@ -47,6 +50,7 @@ export default defineApp({
       },
     },
     list_comments: {
+      network: { accounts: ["figma"] },
       readOnly: true, description: "Read comments on a Figma file with author and thread references.",
       input: object({ fileKey }, ["fileKey"]),
       async run(ctx, { fileKey }) {
@@ -54,11 +58,13 @@ export default defineApp({
       },
     },
     post_comment: {
+      network: { accounts: ["figma"] },
       approval: true, description: "Post a comment or reply to a Figma file. Requires approval.",
       input: object({ fileKey, message: text("Comment text", 2000), replyTo: text("Parent comment ID", 100) }, ["fileKey", "message"]),
       run: (ctx, { fileKey, message, replyTo }) => request(ctx.account("figma"), file(fileKey) + "/comments", json("POST", { message, comment_id: replyTo })),
     },
     list_versions: {
+      network: { accounts: ["figma"] },
       readOnly: true, description: "Read Figma version history and follow the cursor when more entries exist.",
       input: object({ fileKey, cursor: text("Cursor from the preceding page", 300), limit: integer("Page size", 1, 50) }, ["fileKey"]),
       async run(ctx, { fileKey, cursor, limit = 20 }) {
@@ -69,11 +75,13 @@ export default defineApp({
       },
     },
     list_team_folders: {
+      network: { accounts: ["figma"] },
       readOnly: true, description: "List top-level folders visible to the signed-in user for a Figma team ID.",
       input: object({ teamId: text("Figma team ID", 80) }, ["teamId"]),
       run: (ctx, { teamId }) => request(ctx.account("figma"), origin + `/v2/teams/${segment(teamId)}/folders`),
     },
     list_folder_files: {
+      network: { accounts: ["figma"] },
       readOnly: true, description: "List files in a Figma folder, including each file key.",
       input: object({ folderId: text("Figma folder ID", 80) }, ["folderId"]),
       run: (ctx, { folderId }) => request(ctx.account("figma"), origin + `/v2/folders/${segment(folderId)}/files`),

@@ -2,7 +2,7 @@
   "id": "figma",
   "title": "Figma",
   "description": "Browse design files and versions, render layer previews and leave comments.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "onboarding": "Sign in with a Figma account that can open the files and folders you need. Administrators must use a private Figma app because public apps cannot request folders:read.",
   "docs": [
     "https://developers.figma.com/docs/rest-api/oauth-apps/",

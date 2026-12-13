@@ -43,6 +43,7 @@ export default defineApp({
   },
   tools: {
     list_zones: {
+      network: { accounts: ["cloudflare"] },
       description: "List Cloudflare zones, optionally by exact domain or account ID. Use result_info to advance pages.",
       readOnly: true,
       input: object({ name: text("Zone domain name", 253), accountId, page, perPage }, []),
@@ -51,6 +52,7 @@ export default defineApp({
       })),
     },
     list_dns_records: {
+      network: { accounts: ["cloudflare"] },
       description: "List DNS records in a zone, with filters for an exact name and common record types. Use result_info to advance pages.",
       readOnly: true,
       input: object({ zoneId, name: text("Exact fully qualified record name", 253), type: recordType, page, perPage }, ["zoneId"]),
@@ -59,12 +61,14 @@ export default defineApp({
       })),
     },
     create_dns_record: {
+      network: { accounts: ["cloudflare"] },
       description: "Create an A, AAAA, CNAME or TXT record in the selected zone. TXT records must omit proxied.",
       approval: true,
       input: object({ zoneId, ...recordFields }, ["zoneId", "type", "name", "content"]),
       run: (ctx, { zoneId, ...record }) => cloudflare(ctx.account("cloudflare"), records(zoneId), json("POST", record)),
     },
     update_dns_record: {
+      network: { accounts: ["cloudflare"] },
       description: "Patch a DNS record by ID. Supply the record's current type and only the fields to change.",
       approval: true,
       input: object({ zoneId, recordId, ...recordFields }, ["zoneId", "recordId", "type"]),
@@ -72,12 +76,14 @@ export default defineApp({
         records(zoneId) + "/" + segment(recordId), json("PATCH", record)),
     },
     delete_dns_record: {
+      network: { accounts: ["cloudflare"] },
       description: "Delete the identified DNS record. Verify its current name, value and ID before approval.",
       approval: true,
       input: object({ zoneId, recordId }, ["zoneId", "recordId"]),
       run: (ctx, input) => cloudflare(ctx.account("cloudflare"), records(input.zoneId) + "/" + segment(input.recordId), { method: "DELETE" }),
     },
     purge_cache_urls: {
+      network: { accounts: ["cloudflare"] },
       description: "Purge specific cached URLs in a zone so future requests fetch fresh content from the origin.",
       approval: true,
       input: object({ zoneId, urls: { type: "array", minItems: 1, maxItems: 30,
@@ -87,6 +93,7 @@ export default defineApp({
       })),
     },
     list_pages_deployments: {
+      network: { accounts: ["cloudflare"] },
       description: "List build and deployment history for a Cloudflare Pages project. Read result_info for page details.",
       readOnly: true,
       input: object({ accountId, projectName: text("Cloudflare Pages project name"), page, perPage,

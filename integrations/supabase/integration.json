@@ -2,7 +2,7 @@
   "id": "supabase",
   "title": "Supabase",
   "description": "Check project health, create database branches and list Edge Functions.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Connect a Supabase Management API token. Scope it to the organization and projects you need, with read access to projects and Edge Functions. Add branch creation permission only if needed. Create the token in your Supabase account settings.",
   "docs": [
     "https://supabase.com/docs/reference/api/introduction",

@@ -2,7 +2,7 @@
   "id": "sentry",
   "title": "Sentry",
   "description": "Investigate errors and releases, review events and update issue status.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Connect a Sentry bearer token with event:read, project:read, and org:read scopes. Add event:write to update issues. This integration addresses organizations reachable via sentry.io.",
   "docs": [
     "https://docs.sentry.io/api/auth/",

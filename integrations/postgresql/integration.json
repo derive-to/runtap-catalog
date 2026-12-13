@@ -2,7 +2,7 @@
   "id": "postgresql",
   "title": "PostgreSQL",
   "description": "Read tables and views through PostgREST and insert a row with approval.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Enter your PostgREST HTTPS origin with no path. Link a short-lived JWT issued for a dedicated PostgreSQL role with grants only on the tables or views you want to expose. Set up PostgREST to verify the JWT and restrict its exposed schema.",
   "configuration": {
     "label": "PostgREST HTTPS origin",

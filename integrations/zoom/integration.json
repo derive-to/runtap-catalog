@@ -2,7 +2,7 @@
   "id": "zoom",
   "title": "Zoom",
   "description": "Schedule meetings, check attendance and find recording summaries.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "onboarding": "Sign in to Zoom. Attendance reports and cloud recordings require eligible Zoom plans. Administrators can use a user-managed Zoom app with the requested granular scopes.",
   "docs": [
     "https://developers.zoom.us/docs/integrations/oauth/",

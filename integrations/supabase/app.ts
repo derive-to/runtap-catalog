@@ -28,6 +28,7 @@ export default defineApp({
   skills: { project_operations: { description: "Inspect Supabase Cloud projects, database branches, and health", tools: ["list_organizations", "list_projects", "get_project_health", "list_branches", "list_edge_functions"], instructions: "Resolve the organization and project reference first. Inspect health for selected services to isolate an incident. Branches may be billable and their exact status can change after creation." } },
   tools: {
     list_organizations: {
+      network: { accounts: ["supabase"] },
       readOnly: true, description: "List Supabase organizations accessible to the linked management token.",
       input: object({}, []),
       async run(ctx) {
@@ -36,6 +37,7 @@ export default defineApp({
       },
     },
     list_projects: {
+      network: { accounts: ["supabase"] },
       readOnly: true, description: "List a Supabase organization's projects with optional name search.",
       input: object({ slug, search: text("Project name search", 200), offset: integer("Project offset", 0, 100000), limit: integer("Page size", 1, 100) }, ["slug"]),
       async run(ctx, { slug, search, offset = 0, limit = 30 }) {
@@ -48,6 +50,7 @@ export default defineApp({
       },
     },
     get_project: {
+      network: { accounts: ["supabase"] },
       readOnly: true, description: "Read a project's name, organization, region, and current lifecycle status.",
       input: object({ projectRef }, ["projectRef"]),
       async run(ctx, { projectRef }) {
@@ -55,6 +58,7 @@ export default defineApp({
       },
     },
     get_project_health: {
+      network: { accounts: ["supabase"] },
       readOnly: true, description: "Check status for database, Auth, REST, Storage, Realtime or connection pooler services.",
       input: object({ projectRef, services: { type: "array", items: { type: "string", enum: services }, minItems: 1, maxItems: 6, uniqueItems: true } }, ["projectRef"]),
       async run(ctx, { projectRef, services: selected = ["db", "rest", "auth"] }) {
@@ -63,6 +67,7 @@ export default defineApp({
       },
     },
     list_branches: {
+      network: { accounts: ["supabase"] },
       readOnly: true, description: "List database branches for a Supabase project, with their references and statuses.",
       input: object({ projectRef }, ["projectRef"]),
       async run(ctx, { projectRef }) {
@@ -71,6 +76,7 @@ export default defineApp({
       },
     },
     get_branch: {
+      network: { accounts: ["supabase"] },
       readOnly: true, description: "Read the current status of a specific database branch by name.",
       input: object({ projectRef, branchName }, ["projectRef", "branchName"]),
       async run(ctx, { projectRef, branchName }) {
@@ -78,6 +84,7 @@ export default defineApp({
       },
     },
     create_branch: {
+      network: { accounts: ["supabase"] },
       approval: true, description: "Create a Supabase database branch, which may incur charges. Requires approval.",
       input: object({ projectRef, branchName, gitBranch: text("Optional linked Git branch", 200) }, ["projectRef", "branchName"]),
       async run(ctx, { projectRef, branchName, gitBranch }) {
@@ -87,6 +94,7 @@ export default defineApp({
       },
     },
     list_edge_functions: {
+      network: { accounts: ["supabase"] },
       readOnly: true, description: "List metadata and deployment status for a project's Edge Functions.",
       input: object({ projectRef }, ["projectRef"]),
       async run(ctx, { projectRef }) {

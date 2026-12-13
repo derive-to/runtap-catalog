@@ -2,7 +2,7 @@
   "id": "notion",
   "title": "Notion",
   "description": "Search pages, query databases and add notes to shared workspaces.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "onboarding": "Sign in to Notion and select the pages to share. Administrators can use a public Notion integration with Read, Insert, and Update content permissions as needed.",
   "docs": [
     "https://developers.notion.com/reference/intro",

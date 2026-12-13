@@ -2,7 +2,7 @@
   "id": "posthog",
   "title": "PostHog",
   "description": "Query product analytics, find dashboards and switch feature flags on or off.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "configuration": {
     "label": "PostHog region",
     "choices": [

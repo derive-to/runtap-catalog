@@ -42,16 +42,19 @@ export default defineApp({
   },
   tools: {
     list_organizations: {
+      network: { accounts: ["sentry"] },
       description: "List Sentry organizations visible to the connected token.",
       readOnly: true, input: object(page, []),
       run: (ctx, input) => paged(ctx.account("sentry"), "/organizations/", input),
     },
     list_projects: {
+      network: { accounts: ["sentry"] },
       description: "List projects and their IDs and slugs within a Sentry organization.",
       readOnly: true, input: object({ organization, ...page }, ["organization"]),
       run: (ctx, input) => paged(ctx.account("sentry"), orgPath(input.organization) + "/projects/", input),
     },
     list_issues: {
+      network: { accounts: ["sentry"] },
       description: "Find Sentry issues by search expression such as is:unresolved, project, and lookback window.",
       readOnly: true,
       input: object({ organization, query: text("Sentry issue search expression", 1024), project: integer("Numeric project ID", 1, Number.MAX_SAFE_INTEGER), statsPeriod: period, ...page }, ["organization"]),
@@ -60,26 +63,31 @@ export default defineApp({
       }),
     },
     get_issue: {
+      network: { accounts: ["sentry"] },
       description: "Read a Sentry issue's title, occurrence counts, status, assignee, and permalink.",
       readOnly: true, input: object(issue, ["organization", "issueId"]),
       run: (ctx, input) => request(ctx.account("sentry"), base + issuePath(input.organization, input.issueId)),
     },
     list_issue_events: {
+      network: { accounts: ["sentry"] },
       description: "Read occurrence summaries for a Sentry issue. Use get_issue_event to inspect stack traces and event details.",
       readOnly: true, input: object({ ...issue, statsPeriod: period, ...page }, ["organization", "issueId"]),
       run: (ctx, input) => paged(ctx.account("sentry"), issuePath(input.organization, input.issueId) + "events/", input, { statsPeriod: input.statsPeriod }),
     },
     get_issue_event: {
+      network: { accounts: ["sentry"] },
       description: "Read one event with its stack trace and context. Use latest, oldest, recommended, or an exact event ID.",
       readOnly: true, input: object({ ...issue, eventId: text("Event ID or latest, oldest, or recommended", 100) }, ["organization", "issueId", "eventId"]),
       run: (ctx, input) => request(ctx.account("sentry"), base + issuePath(input.organization, input.issueId) + `events/${segment(input.eventId)}/`),
     },
     list_releases: {
+      network: { accounts: ["sentry"] },
       description: "List an organization's releases for regression triage.",
       readOnly: true, input: object({ organization, ...page }, ["organization"]),
       run: (ctx, input) => paged(ctx.account("sentry"), orgPath(input.organization) + "/releases/", input),
     },
     update_issue: {
+      network: { accounts: ["sentry"] },
       description: "Change a Sentry issue's status, priority, or assignee. Requires approval.",
       approval: true,
       input: object({ ...issue, status: { type: "string", enum: ["resolved", "unresolved", "ignored", "resolvedInNextRelease"] }, priority: { type: "string", enum: ["low", "medium", "high"] }, assignedTo: text("Sentry user or team ID, such as team:123", 150) }, ["organization", "issueId"]),

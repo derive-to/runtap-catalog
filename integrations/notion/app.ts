@@ -43,6 +43,7 @@ export default defineApp({
   },
   tools: {
     search: {
+      network: { accounts: ["notion"] },
       description: "Search shared pages and data sources by title. Returns next_cursor when another page is available. For rows in one data source use query_data_source.",
       readOnly: true,
       input: object({ title: text("Title or part of the title"), type: { enum: ["page", "data_source"] }, cursor, pageSize }, []),
@@ -52,30 +53,35 @@ export default defineApp({
       })),
     },
     get_page: {
+      network: { accounts: ["notion"] },
       description: "Read a shared page's properties, URL and parent. Use list_blocks for the page body.",
       readOnly: true,
       input: object({ pageId }, ["pageId"]),
       run: (ctx, input) => notion(ctx.account("notion"), base + "/pages/" + segment(input.pageId)),
     },
     list_blocks: {
+      network: { accounts: ["notion"] },
       description: "Read one level of page or block content. Call again for child blocks marked has_children, or continue with next_cursor.",
       readOnly: true,
       input: object({ blockId, cursor, pageSize }, ["blockId"]),
       run: (ctx, input) => notion(ctx.account("notion"), query(base + "/blocks/" + segment(input.blockId) + "/children", paging(input.cursor, input.pageSize))),
     },
     get_database: {
+      network: { accounts: ["notion"] },
       description: "Read database metadata and discover the data source IDs it contains.",
       readOnly: true,
       input: object({ databaseId: text("Notion database ID") }, ["databaseId"]),
       run: (ctx, input) => notion(ctx.account("notion"), base + "/databases/" + segment(input.databaseId)),
     },
     get_data_source: {
+      network: { accounts: ["notion"] },
       description: "Read a data source schema, including the names and types of its properties.",
       readOnly: true,
       input: object({ dataSourceId }, ["dataSourceId"]),
       run: (ctx, input) => notion(ctx.account("notion"), base + "/data_sources/" + segment(input.dataSourceId)),
     },
     query_data_source: {
+      network: { accounts: ["notion"] },
       description: "List rows from a shared data source. Optionally filter by a title property and sort by last edit; pass next_cursor to continue.",
       readOnly: true,
       input: object({
@@ -92,6 +98,7 @@ export default defineApp({
       })),
     },
     create_page: {
+      network: { accounts: ["notion"] },
       approval: true,
       description: "Create a page below another page or as a row in a data source. For a data source, specify the name or ID of its title property. Returns the new page ID and URL.",
       input: object({
@@ -114,6 +121,7 @@ export default defineApp({
       },
     },
     append_paragraphs: {
+      network: { accounts: ["notion"] },
       approval: true,
       description: "Append plain-text paragraphs to a page or container block without replacing existing content.",
       input: object({ blockId, paragraphs }, ["blockId", "paragraphs"]),
@@ -121,6 +129,7 @@ export default defineApp({
         json("PATCH", { children: children(input.paragraphs) })),
     },
     archive_page: {
+      network: { accounts: ["notion"] },
       description: "Move a shared page to trash. The workspace owner can restore it later.",
       approval: true,
       input: object({ pageId }, ["pageId"]),

@@ -1,6 +1,6 @@
 {
   "id": "stripe",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "title": "Stripe",
   "description": "Review invoices, payments, disputes and refunds. Update billing contacts.",
   "onboarding": "Connect a restricted Stripe key. Start with read access to customers, subscriptions, invoices, payment intents, disputes, refunds and balance. Grant customer write only to edit billing contacts. Start in test mode.",

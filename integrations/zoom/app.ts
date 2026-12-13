@@ -49,6 +49,7 @@ export default defineApp({
   skills: { meetings: { description: "Schedule meetings and look up Zoom meeting details", tools: ["list_meetings", "get_meeting", "create_meeting", "list_past_instances", "list_recordings"], instructions: "Use the meeting number for scheduling details and an occurrence UUID when inspecting a specific past instance. Share the participant join link and consult the Zoom dashboard to start the meeting." } },
   tools: {
     list_meetings: {
+      network: { accounts: ["zoom"] },
       readOnly: true, description: "List the signed-in user's meetings, optionally restricted to upcoming or previous meetings.",
       input: object({ ...pagination, type: { type: "string", enum: ["scheduled", "upcoming", "previous_meetings"] } }, []),
       async run(ctx, { cursor, limit = 30, type = "upcoming" }) {
@@ -57,6 +58,7 @@ export default defineApp({
       },
     },
     get_meeting: {
+      network: { accounts: ["zoom"] },
       readOnly: true, description: "Read a meeting's time, agenda, status, and participant join URL.",
       input: object({ meetingId }, ["meetingId"]),
       async run(ctx, { meetingId }) {
@@ -64,6 +66,7 @@ export default defineApp({
       },
     },
     create_meeting: {
+      network: { accounts: ["zoom"] },
       approval: true, description: "Schedule a new meeting as the connected Zoom user. Requires approval.",
       input: object(timing, ["topic", "startTime", "duration"]),
       async run(ctx, { topic, startTime, duration, agenda }) {
@@ -73,6 +76,7 @@ export default defineApp({
       },
     },
     update_meeting: {
+      network: { accounts: ["zoom"] },
       approval: true, description: "Reschedule a meeting or edit its topic, duration, or agenda. Requires approval.",
       input: object({ meetingId, ...timing }, ["meetingId"]),
       async run(ctx, { meetingId, topic, startTime, duration, agenda }) {
@@ -84,11 +88,13 @@ export default defineApp({
       },
     },
     list_past_instances: {
+      network: { accounts: ["zoom"] },
       readOnly: true, description: "Find the occurrence UUIDs of an ended Zoom meeting.",
       input: object({ meetingId }, ["meetingId"]),
       run: (ctx, { meetingId }) => request(ctx.account("zoom"), root + "/past_meetings/" + occurrence(meetingId) + "/instances"),
     },
     list_past_participants: {
+      network: { accounts: ["zoom"] },
       readOnly: true, description: "Read attendance for a past occurrence. Requires an eligible Zoom plan.",
       input: object({ meetingId, ...pagination }, ["meetingId"]),
       async run(ctx, { meetingId, cursor, limit = 30 }) {
@@ -99,6 +105,7 @@ export default defineApp({
       },
     },
     list_recordings: {
+      network: { accounts: ["zoom"] },
       readOnly: true, description: "List the connected user's cloud recordings in a date window of up to one month. Requires an eligible Zoom plan.",
       input: object({ ...pagination, from: text("Start date, YYYY-MM-DD", 10), to: text("End date, YYYY-MM-DD", 10) }, ["from", "to"]),
       async run(ctx, { from, to, cursor, limit = 30 }) {

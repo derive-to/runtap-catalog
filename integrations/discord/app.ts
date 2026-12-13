@@ -21,6 +21,7 @@ export default defineApp({
   skills: { discussion: { description: "Read a Discord conversation and post a message", tools: ["list_servers", "list_channels", "list_messages", "post_message"], instructions: "Use string IDs for servers, channels and messages. Browse history by passing the oldest returned message ID as before. Discord mentions are disabled in posted messages." } },
   tools: {
     list_servers: {
+      network: { accounts: ["discord"] },
       readOnly: true, description: "List servers that the installed Discord bot belongs to.",
       input: object({ after: guildId, limit: integer("Page size", 1, 200) }, []),
       async run(ctx, { after, limit = 50 }) {
@@ -29,16 +30,19 @@ export default defineApp({
       },
     },
     list_channels: {
+      network: { accounts: ["discord"] },
       readOnly: true, description: "List channels and categories in a Discord server.",
       input: object({ guildId }, ["guildId"]),
       run: (ctx, { guildId }) => request(ctx.account("discord"), root + `/guilds/${segment(guildId)}/channels`),
     },
     get_channel: {
+      network: { accounts: ["discord"] },
       readOnly: true, description: "Read a channel or thread's name, parent, and type.",
       input: object({ channelId }, ["channelId"]),
       run: (ctx, { channelId }) => request(ctx.account("discord"), root + `/channels/${segment(channelId)}`),
     },
     list_messages: {
+      network: { accounts: ["discord"] },
       readOnly: true, description: "Read a recent page of Discord messages. Pass nextBefore to browse older history.",
       input: object({ channelId, before: messageId, limit: integer("Page size", 1, 100) }, ["channelId"]),
       async run(ctx, { channelId, before, limit = 25 }) {
@@ -47,11 +51,13 @@ export default defineApp({
       },
     },
     get_message: {
+      network: { accounts: ["discord"] },
       readOnly: true, description: "Read a Discord message by channel and message ID.",
       input: object({ channelId, messageId }, ["channelId", "messageId"]),
       run: (ctx, { channelId, messageId }) => request(ctx.account("discord"), messages(channelId) + "/" + segment(messageId)),
     },
     post_message: {
+      network: { accounts: ["discord"] },
       approval: true, description: "Send a message or reply as the Discord bot. No mention notifications are sent. Requires approval.",
       input: object({ channelId, text: text("Discord message text", 2000), replyTo: messageId }, ["channelId", "text"]),
       run: (ctx, { channelId, text, replyTo }) => request(ctx.account("discord"), messages(channelId), json("POST", {
@@ -59,6 +65,7 @@ export default defineApp({
       })),
     },
     edit_message: {
+      network: { accounts: ["discord"] },
       approval: true, description: "Replace a message previously posted by the Discord bot. Requires approval.",
       input: object({ channelId, messageId, text: text("Replacement text", 2000) }, ["channelId", "messageId", "text"]),
       run: (ctx, { channelId, messageId, text }) => request(ctx.account("discord"), messages(channelId) + "/" + segment(messageId), json("PATCH", { content: text, allowed_mentions: noMentions })),

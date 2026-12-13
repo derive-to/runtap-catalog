@@ -23,6 +23,7 @@ export default defineApp({
   },
   tools: {
     list_servers: {
+      network: { accounts: ["hetzner"] },
       description: "Find servers in the connected Hetzner project, by name or label selector. Continue with meta.pagination.next_page.",
       readOnly: true,
       input: object({ ...pageFields, name: text("Exact server name"), selector: text("Label selector, e.g. environment=production") }, []),
@@ -31,30 +32,35 @@ export default defineApp({
       })),
     },
     get_server: {
+      network: { accounts: ["hetzner"] },
       description: "Read a server's current status, network addresses, location and protection flags.",
       readOnly: true,
       input: object({ serverId }, ["serverId"]),
       run: (ctx, input) => request(ctx.account("hetzner"), server(input.serverId)),
     },
     list_volumes: {
+      network: { accounts: ["hetzner"] },
       description: "List block storage volumes, attached servers and availability status. Continue with meta.pagination.next_page.",
       readOnly: true,
       input: object(pageFields, []),
       run: (ctx, input) => request(ctx.account("hetzner"), query(base + "/volumes", pagination(input))),
     },
     list_load_balancers: {
+      network: { accounts: ["hetzner"] },
       description: "List load balancers, listener services and target health. Continue with meta.pagination.next_page.",
       readOnly: true,
       input: object(pageFields, []),
       run: (ctx, input) => request(ctx.account("hetzner"), query(base + "/load_balancers", pagination(input))),
     },
     list_snapshots: {
+      network: { accounts: ["hetzner"] },
       description: "List saved server snapshots with descriptions and creation times. Continue with meta.pagination.next_page.",
       readOnly: true,
       input: object(pageFields, []),
       run: (ctx, input) => request(ctx.account("hetzner"), query(base + "/images", { ...pagination(input), type: "snapshot" })),
     },
     create_snapshot: {
+      network: { accounts: ["hetzner"] },
       description: "Create a billable image snapshot of the server disk. Track completion via its returned action ID.",
       approval: true,
       input: object({ serverId, description: text("Snapshot description") }, ["serverId", "description"]),
@@ -63,12 +69,14 @@ export default defineApp({
       })),
     },
     change_server_power: {
+      network: { accounts: ["hetzner"] },
       description: "Request power-on, graceful shutdown, or reboot. Shutdown and reboot can interrupt service; track the returned action ID.",
       approval: true,
       input: object({ serverId, action: { enum: ["poweron", "shutdown", "reboot"] } }, ["serverId", "action"]),
       run: (ctx, input) => request(ctx.account("hetzner"), server(input.serverId) + "/actions/" + segment(input.action), { method: "POST" }),
     },
     get_server_action: {
+      network: { accounts: ["hetzner"] },
       description: "Check progress, status and errors for a previously returned server action ID.",
       readOnly: true,
       input: object({ actionId: resourceId("action") }, ["actionId"]),

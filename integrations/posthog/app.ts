@@ -21,12 +21,14 @@ export default defineApp({
   },
   tools: {
     list_projects: {
+      network: { accounts: ["posthog"] },
       description: "List projects visible to the connected key. Extract offset from the next URL to continue.",
       readOnly: true,
       input: object({ limit, offset }, []),
       run: (ctx, input) => request(ctx.account("posthog"), query(base, { limit: input.limit ?? 25, offset: input.offset })),
     },
     run_query: {
+      network: { accounts: ["posthog"] },
       description: "Run a bounded read-only HogQL SELECT on a project. Use aggregation and LIMIT to keep responses small.",
       readOnly: true,
       input: object({
@@ -38,6 +40,7 @@ export default defineApp({
       })),
     },
     list_insights: {
+      network: { accounts: ["posthog"] },
       description: "List saved product analytics insights. Filter by title search and use the next URL's offset to continue.",
       readOnly: true,
       input: object({ projectId, search: text("Insight title search"), limit, offset }, ["projectId"]),
@@ -46,6 +49,7 @@ export default defineApp({
       })),
     },
     list_dashboards: {
+      network: { accounts: ["posthog"] },
       description: "List analytics dashboards in a project. Use the next URL's offset to continue.",
       readOnly: true,
       input: object({ projectId, limit, offset }, ["projectId"]),
@@ -54,6 +58,7 @@ export default defineApp({
       })),
     },
     list_feature_flags: {
+      network: { accounts: ["posthog"] },
       description: "List feature flags and their rollout definitions for a project. Use the next URL's offset to continue.",
       readOnly: true,
       input: object({ projectId, limit, offset }, ["projectId"]),
@@ -62,12 +67,14 @@ export default defineApp({
       })),
     },
     get_feature_flag: {
+      network: { accounts: ["posthog"] },
       description: "Read a feature flag's active state, variants and targeting conditions by its numeric ID.",
       readOnly: true,
       input: object({ projectId, flagId }, ["projectId", "flagId"]),
       run: (ctx, input) => request(ctx.account("posthog"), path(input.projectId, "feature_flags") + segment(input.flagId) + "/"),
     },
     set_feature_flag_active: {
+      network: { accounts: ["posthog"] },
       description: "Enable or disable an existing feature flag without changing its rollout conditions. This can affect production traffic.",
       approval: true,
       input: object({ projectId, flagId, active: { type: "boolean" } }, ["projectId", "flagId", "active"]),

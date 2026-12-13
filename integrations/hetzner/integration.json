@@ -2,7 +2,7 @@
   "id": "hetzner",
   "title": "Hetzner Cloud",
   "description": "Check servers, volumes and load balancers, create snapshots and manage power.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Connect a project-specific Hetzner Cloud API token. Use a read-only token for inventory or grant read-write access for snapshots and power actions.",
   "docs": [
     "https://docs.hetzner.cloud/reference/cloud"
