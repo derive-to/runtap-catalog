@@ -66,7 +66,7 @@ export default defineApp({
   accounts: {
     linear: { ...reader, purpose: "Read teams, projects, and issues" },
     publishing: {
-      ...reader, purpose: "Create, edit, or comment on issues",
+      ...reader, purpose: "Open, edit, or comment on issues",
       oauth: { ...reader.oauth, scopes: [...reader.oauth.scopes, "write"] },
     },
   },

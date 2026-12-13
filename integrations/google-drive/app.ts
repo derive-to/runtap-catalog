@@ -20,7 +20,7 @@ export default defineApp({
   name: "Google Drive",
   accounts: {
     google: googleAccount(origin, "Find files and export text", ["drive.readonly"]),
-    google_write: googleAccount(origin, "Create folders, move files, or trash them", ["drive"]),
+    google_write: googleAccount(origin, "Add folders, move or trash files", ["drive"]),
   },
   skills: {
     files: {

@@ -59,7 +59,7 @@ function microsoftAccount(purpose: string, scopes: readonly string[]): AccountSl
 export default defineApp({
   name: "Microsoft 365",
   accounts: {
-    microsoft: microsoftAccount("Read mail, calendars, and file details", ["Mail.Read", "Calendars.Read", "Files.Read"]),
+    microsoft: microsoftAccount("Read mail, calendars and file info", ["Mail.Read", "Calendars.Read", "Files.Read"]),
     microsoft_draft: microsoftAccount("Save email drafts", ["Mail.ReadWrite"]),
     microsoft_send: microsoftAccount("Send mail", ["Mail.Send"]),
     microsoft_calendar_write: microsoftAccount("Create events and invite guests", ["Calendars.ReadWrite"]),
