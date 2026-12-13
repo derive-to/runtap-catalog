@@ -104,8 +104,18 @@ test("discover by task, install and connect GitHub from the catalog", { timeout:
     await link("Connect account").click();
     await page.getByLabel("Account name", { exact: true }).fill("Fixture");
     await page.getByLabel("Provider access token").fill("fixture-github");
-    await button("Save token account").click();
-    await button("Save account link").click();
+    const writes = [];
+    page.on("request", r => {
+      if (r.method() !== "GET" && /\/api\/(accounts|apps\/github\/accounts\/github)$/.test(r.url()))
+        writes.push([r.method(),new URL(r.url()).pathname]);
+    });
+    await button("Connect account").press("Enter");
+    await page.getByText("Signed in as sam", { exact: true }).waitFor();
+    assert.deepEqual(writes, [["POST","/api/apps/github/accounts/github"]]);
+    const identity = await browserJson(page,host.origin,"/api/apps/github/accounts/github");
+    assert.equal(identity.label, "Fixture");
+    assert.equal((await browserJson(page,host.origin,"/api/accounts")).find(x => x.label === "Fixture").id, identity.id);
+    await page.reload();
     await page.getByText("Signed in as sam", { exact: true }).waitFor();
     await openCatalog();
     await link("Connected").waitFor();
