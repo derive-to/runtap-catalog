@@ -8,7 +8,7 @@ import catalog from "../package.json" with { type: "json" };
 const { "@runtap/sdk": sdkDependency, esbuild, typescript } = catalog.devDependencies;
 
 const sdk = fileURLToPath(new URL("../" + sdkDependency.slice("file:".length), import.meta.url));
-const publisherScripts = ["build.mjs", "release.mjs"];
+const publisherScripts = ["build.mjs", "release.mjs", "pack.py"];
 const usage = "Usage: npm run create -- <integration-id> [directory]";
 
 const readme = (id, title) => `# ${title}
@@ -28,6 +28,8 @@ Update its fixture test and the setup text in \`integration.json\`.
 The build writes \`dist/index.json\` and the app file it references.
 
 ## Prepare a release
+
+The publisher needs Python 3. Check that \`python3 --version\` works in your terminal.
 
 \`\`\`sh
 npm run release -- --initial --id first --output dist/first-release
