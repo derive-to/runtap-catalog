@@ -289,7 +289,12 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
       const section = page.getByRole("region", { name: "Workflows and webhooks" });
       await section.getByRole("button", { name: "Review input", exact: true }).click();
       await section.getByText("Prepared input", { exact: true }).waitFor();
+      const prepared = section.locator(".approval-proposal");
+      await prepared.getByText("Channel", { exact: true }).waitFor();
+      await prepared.getByText("C123", { exact: true }).waitFor();
+      await prepared.getByText("Exact JSON", { exact: true }).click();
       const proposal = JSON.parse(await section.locator(".approval-proposal pre").innerText());
+      assert.deepEqual(await prepared.locator("dd").allTextContents(), [proposal.channel, proposal.text]);
       assert.equal(proposal.text, "Weekly activity\nTeam: Support · Tickets: 12\nTeam: Engineering · Tickets: 8");
       await section.getByRole("button", { name: "Approve", exact: true }).click();
       await until(() => browserJson(page, origin, run), workflow => workflow.state === "completed", "scheduled workflow completion");
@@ -340,7 +345,12 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
       await page.goto(origin + "/apps?app=google-sheets&view=runs");
       const plan = page.locator(".workflow-plan");
       await plan.getByRole("button", { name: "Review run input", exact: true }).click();
+      const prepared = plan.locator(".approval-proposal");
+      await prepared.getByText("Channel", { exact: true }).waitFor();
+      await prepared.getByText("C123", { exact: true }).waitFor();
+      await prepared.getByText("Exact JSON", { exact: true }).click();
       const proposal = JSON.parse(await plan.locator(".approval-proposal pre").innerText());
+      assert.deepEqual(await prepared.locator("dd").allTextContents(), [proposal.channel, proposal.text]);
       assert.deepEqual(proposal, { channel: "C123", text: "Team digest\nTeam: Support · Tickets: 12\nTeam: Engineering · Tickets: 8" });
       await plan.getByRole("button", { name: "Approve run", exact: true }).click();
       const finished = await until(current, row => row.last_state === "completed", "weekly digest completion");
