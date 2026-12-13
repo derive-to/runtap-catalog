@@ -185,7 +185,7 @@ and the provider's `clientAuthentication` method. Keep credentials out of the
 integration. Runtap suggests those settings when an administrator chooses
 **Set up for workspace**. The administrator can reuse a provider app for
 another purpose on the same authorization server and choose a different
-audience for each permission. Members sign in separately.
+audience for each permission set. Members sign in separately.
 
 Write `onboarding` for the person connecting the account. Identify provider
 prerequisites for administrators separately. Explain if the provider asks

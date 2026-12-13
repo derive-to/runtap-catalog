@@ -13,9 +13,11 @@ Check where requests go and who can use the account.
 1. Choose the task you need. For Gmail, start with **Read mail**. If Runtap
    offers several options under **Connection setup**, choose your workspace's
    setup.
-2. Select **Connect Gmail** or the matching button for your integration.
+2. If **Account** appears, choose your saved identity. To use another one,
+   select **Connect a new account** and enter a **New account name**.
+3. Select **Connect Gmail** or the matching button for your integration.
    Sign in with your provider, review the permissions, and approve the request.
-3. When you see **Your account is connected**, select **Return to app access**.
+4. When you see **Your account is connected**, select **Return to app access**.
    To check Gmail, open **Tools**, choose **Get profile**, and select **Run tool**.
    The result includes your mailbox address.
 
@@ -63,8 +65,10 @@ select. Runtap keeps each member's personal account and tokens separate.
 The integration owner grants access to the integration under
 **Sharing and permissions**. An editor must still link any shared account.
 
-Changing **Who can connect** affects new connections and reconnections.
-Existing accounts keep their access.
+**Who can connect** applies to the whole permission set shown in the form.
+Changing it affects new connections and reconnections. Existing accounts keep
+their access. If another set also grants access, follow **all provider
+permissions** to review who can still connect.
 
 ### Add a task or another integration
 
