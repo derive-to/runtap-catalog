@@ -80,6 +80,7 @@ async function connectOAuth(page, origin, app, slot, species, label, accountId) 
       const form = page.locator("#provider-client-form");
       await form.waitFor();
       assert.equal(await field("Provider callback URL").inputValue(), expected.redirect_uri);
+      assert.equal(await field("Who can connect").inputValue(), "private");
       if (accountId) {
         assert.equal(await form.getByLabel("Client secret", { exact: true }).count(), 0);
         assert.equal(await form.getByLabel("Client ID", { exact: true }).count(), 0);
@@ -89,14 +90,24 @@ async function connectOAuth(page, origin, app, slot, species, label, accountId) 
         assert.equal(await field("Client authentication").inputValue(), "client_secret_post");
         await field("Client ID").fill("journey-google");
         await field("Client secret").fill("fixture-secret");
-        await field("Who can connect").selectOption("everyone");
       }
+      if (slot !== "google_compose") await field("Who can connect").selectOption("everyone");
       await button("Save setup").click();
       action = "Connect " + integrations.find(([id]) => id === app)[1];
       await button(action).waitFor();
       const { clients } = await browserJson(page, origin, "/api/provider-oauth/clients");
       assert.equal(clients.length, 1);
-      assert.equal(clients[0].audience.type, "everyone");
+      const permissions = clients[0].access;
+      const row = permissions.at(-1);
+      assert.equal(permissions.length, clients[0].revision);
+      assert.equal(row.resource, expected.origin);
+      assert.equal(row.profile_origin, new URL(expected.profile_endpoint).origin);
+      assert.deepEqual(row.scopes, expected.scopes);
+      for (const use of permissions) {
+        const compose = use.scopes.some(scope => scope.endsWith("/gmail.compose"));
+        assert.equal(use.audience.type, compose ? "private" : "everyone");
+        assert.notEqual(use.resource, row.profile_origin);
+      }
       if (setup) assert.equal(clients[0].id, setup);
       setup = { id: clients[0].id, revision: clients[0].revision };
       if (accountId) await field("Account").selectOption(accountId);
