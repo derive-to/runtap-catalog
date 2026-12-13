@@ -41,6 +41,7 @@ export default defineApp({
   },
   tools: {
     list_records: {
+      network: { accounts: ["hubspot"] },
       description: "Page through accessible contacts, companies or deals. Pass paging.next.after to continue.",
       readOnly: true,
       input: object({ objectType, properties, after, limit }, ["objectType"]),
@@ -50,6 +51,7 @@ export default defineApp({
       })),
     },
     search_records: {
+      network: { accounts: ["hubspot"] },
       description: "Search one CRM record type by HubSpot full-text query or exact property match. Use paging.next.after to continue.",
       readOnly: true,
       input: object({
@@ -64,6 +66,7 @@ export default defineApp({
       })),
     },
     get_record: {
+      network: { accounts: ["hubspot"] },
       description: "Read a contact, company or deal by HubSpot record ID with selected properties and optional associated record IDs.",
       readOnly: true,
       input: object({ objectType, id, properties, associations: { type: "array", minItems: 1, maxItems: 3, items: objectType } }, ["objectType", "id"]),
@@ -73,18 +76,21 @@ export default defineApp({
       })),
     },
     create_record: {
+      network: { accounts: ["publishing"] },
       approval: true,
       description: "Create a contact, company or deal. Provide internal property names and their encoded string values.",
       input: object({ objectType, values: recordValues }, ["objectType", "values"]),
       run: (ctx, input) => request(ctx.account("publishing"), records(input.objectType), json("POST", { properties: input.values })),
     },
     update_record: {
+      network: { accounts: ["publishing"] },
       description: "Update specified properties on a contact, company or deal. Empty string clears a supported property.",
       approval: true,
       input: object({ objectType, id, values: recordValues }, ["objectType", "id", "values"]),
       run: (ctx, input) => request(ctx.account("publishing"), records(input.objectType) + "/" + segment(input.id), json("PATCH", { properties: input.values })),
     },
     list_deal_pipelines: {
+      network: { accounts: ["hubspot"] },
       description: "Discover available deal pipeline and stage IDs for create_record and update_record.",
       readOnly: true,
       input: object({}, []),

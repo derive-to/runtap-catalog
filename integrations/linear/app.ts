@@ -71,6 +71,7 @@ export default defineApp({
   },
   tools: {
     list_teams: {
+      network: { accounts: ["linear"] },
       readOnly: true, description: "List accessible teams and their UUIDs and keys.",
       input: object(page, []),
       async run(ctx, { limit = 30, cursor }) {
@@ -80,6 +81,7 @@ export default defineApp({
       },
     },
     list_projects: {
+      network: { accounts: ["linear"] },
       readOnly: true, description: "List accessible projects with their URLs and lifecycle summaries.",
       input: object(page, []),
       async run(ctx, { limit = 30, cursor }) {
@@ -89,6 +91,7 @@ export default defineApp({
       },
     },
     list_workflow_states: {
+      network: { accounts: ["linear"] },
       readOnly: true, description: "Find the status UUIDs for a team before moving issues.",
       input: object({ teamId, ...page }, ["teamId"]),
       async run(ctx, { teamId, limit = 30, cursor }) {
@@ -98,6 +101,7 @@ export default defineApp({
       },
     },
     search_issues: {
+      network: { accounts: ["linear"] },
       readOnly: true, description: "Search accessible issues by text, optionally restricting search to one Linear team.",
       input: object({ term: text("Issue search text", 1024), teamId, ...page }, ["term"]),
       async run(ctx, { term, teamId, limit = 20, cursor }) {
@@ -108,6 +112,7 @@ export default defineApp({
       },
     },
     get_issue: {
+      network: { accounts: ["linear"] },
       readOnly: true, description: "Read a specific issue's description, status and assignment. Accepts an issue identifier or UUID.",
       input: object({ id }, ["id"]),
       async run(ctx, { id }) {
@@ -117,6 +122,7 @@ export default defineApp({
       },
     },
     list_issue_comments: {
+      network: { accounts: ["linear"] },
       readOnly: true, description: "Read a page of comments on a specific issue.",
       input: object({ id, ...page }, ["id"]),
       async run(ctx, { id, limit = 20, cursor }) {
@@ -127,6 +133,7 @@ export default defineApp({
       },
     },
     create_issue: {
+      network: { accounts: ["publishing"] },
       approval: true, description: "Create an issue in a team and return its identifier and URL. Requires approval.",
       input: object({ teamId, title: text("Issue title", 255), description: text("Issue Markdown description", 65536), projectId: text("Project UUID", 100), assigneeId: text("Assignee UUID", 100), priority: integer("Priority from 0 (none) to 4 (low)", 0, 4) }, ["teamId", "title"]),
       async run(ctx, input) {
@@ -137,6 +144,7 @@ export default defineApp({
       },
     },
     update_issue: {
+      network: { accounts: ["publishing"] },
       approval: true, description: "Change an issue's title, priority, workflow state or assignee. Requires approval.",
       input: object({ id, title: text("New title", 255), stateId: text("Team workflow state UUID", 100), assigneeId: text("New assignee UUID", 100), priority: integer("Priority from 0 (none) to 4 (low)", 0, 4) }, ["id"]),
       async run(ctx, { id, ...input }) {
@@ -148,6 +156,7 @@ export default defineApp({
       },
     },
     comment_on_issue: {
+      network: { accounts: ["publishing"] },
       approval: true, description: "Post a Markdown comment. Use the issue UUID from get_issue. Requires approval.",
       input: object({ issueId: text("Issue UUID", 100), body: text("Comment Markdown body", 65536) }, ["issueId", "body"]),
       async run(ctx, input) {

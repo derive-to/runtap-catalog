@@ -2,8 +2,8 @@
   "id": "slack",
   "title": "Slack",
   "description": "Read channels and threads, post updates and react to messages.",
-  "version": "0.1.1",
-  "onboarding": "Register a Slack app with the Runtap redirect URL and connect its bot by OAuth. Approve the requested scopes and invite the bot to your channels. Read channel history and threads in conversations opened directly with the bot. Connect the publishing slot separately for approved changes.",
+  "version": "0.1.2",
+  "onboarding": "Register a Slack app with Runtap’s redirect URL and invite its bot to the channel. To send a report, connect publishing with chat:write. Connect reading only to browse conversations, or reactions to add emoji. You can reuse the same Slack workspace.",
   "docs": [
     "https://docs.slack.dev/reference/methods/",
     "https://docs.slack.dev/apis/web-api/rate-limits/",

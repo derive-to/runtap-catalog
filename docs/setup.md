@@ -67,3 +67,14 @@ slot. Connect `publishing` separately for reviewed writes.
   actual origin appears in the review. Figma's folder tools require a private
   OAuth app. PostgreSQL requires an operator-run PostgREST HTTPS endpoint and a
   database role with grants for the tables it should expose.
+
+## Post a weekly Slack report
+
+For a known conversation, connect the publishing account and invite the bot to
+that channel. Sending and updating messages request only
+[chat:write](https://docs.slack.dev/reference/methods/chat.postMessage/).
+For an emoji reaction, grant [reactions:write](https://docs.slack.dev/reference/methods/reactions.add/)
+to the reactions account. Each write needs approval. The bot can identify
+itself using [auth.test](https://docs.slack.dev/reference/methods/auth.test/)
+without reading channel history. Slack can retain grants from earlier installs
+of the same bot. Check the installed app’s permissions in Slack too.

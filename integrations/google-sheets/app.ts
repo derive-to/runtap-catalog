@@ -30,6 +30,7 @@ export default defineApp({
   },
   tools: {
     get_spreadsheet: {
+      network: { accounts: ["google"] },
       description: "Read workbook metadata including tab names and IDs, locale and grid sizes.",
       readOnly: true,
       input: object({ spreadsheetId }, ["spreadsheetId"]),
@@ -38,6 +39,7 @@ export default defineApp({
       })),
     },
     read_values: {
+      network: { accounts: ["google"] },
       description: "Read cells in one bounded A1 range as rows. Choose UNFORMATTED_VALUE for numeric processing or FORMULA to inspect formulas.",
       readOnly: true,
       input: object({ spreadsheetId, range, valueRender }, ["spreadsheetId", "range"]),
@@ -46,6 +48,7 @@ export default defineApp({
       })),
     },
     read_report: {
+      network: { accounts: ["google"] },
       description: "Summarize a small A1 range as a plain-text report for workflow handoffs. Uses the first row as headers when present. Returns text, rowCount and the resolved range.",
       readOnly: true,
       input: object({ spreadsheetId, range, title: text("Report heading", 120), maxRows: integer("Maximum data rows to include", 1, 25) }, ["spreadsheetId", "range", "title"]),
@@ -65,6 +68,7 @@ export default defineApp({
       },
     },
     batch_read_values: {
+      network: { accounts: ["google"] },
       description: "Read multiple bounded ranges in one call. The valueRanges array follows the input range order.",
       readOnly: true,
       input: object({ spreadsheetId, ranges: { type: "array", minItems: 1, maxItems: 50, items: range }, valueRender }, ["spreadsheetId", "ranges"]),
@@ -77,6 +81,7 @@ export default defineApp({
       },
     },
     append_rows: {
+      network: { accounts: ["google_write"] },
       approval: true,
       description: "Append rows below the logical table identified by an A1 range. Defaults to literal RAW values; returns updates.updatedRange. Check the sheet before retrying an uncertain result.",
       input: object({ spreadsheetId, range, rows, mode }, ["spreadsheetId", "range", "rows"]),
@@ -85,6 +90,7 @@ export default defineApp({
       }), json("POST", { majorDimension: "ROWS", values: input.rows })),
     },
     update_values: {
+      network: { accounts: ["google_write"] },
       description: "Overwrite supplied cells in an explicit A1 range. Use empty strings to clear selected cells; null means skip the cell.",
       approval: true,
       input: object({ spreadsheetId, range, rows, mode }, ["spreadsheetId", "range", "rows"]),
@@ -93,18 +99,21 @@ export default defineApp({
       }), json("PUT", { range: input.range, majorDimension: "ROWS", values: input.rows })),
     },
     clear_values: {
+      network: { accounts: ["google_write"] },
       description: "Clear cell values in an A1 range while retaining formatting.",
       approval: true,
       input: object({ spreadsheetId, range }, ["spreadsheetId", "range"]),
       run: (ctx, input) => request(ctx.account("google_write"), values(input.spreadsheetId, input.range) + ":clear", json("POST", {})),
     },
     create_spreadsheet: {
+      network: { accounts: ["google_write"] },
       approval: true,
       description: "Create a workbook and return its ID and URL.",
       input: object({ title: text("Spreadsheet title") }, ["title"]),
       run: (ctx, input) => request(ctx.account("google_write"), base, json("POST", { properties: { title: input.title } })),
     },
     add_sheet: {
+      network: { accounts: ["google_write"] },
       approval: true,
       description: "Add a new tab to an existing workbook. Returns the new tab's properties and ID.",
       input: object({

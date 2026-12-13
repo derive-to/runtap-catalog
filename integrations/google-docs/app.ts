@@ -28,18 +28,21 @@ export default defineApp({
   },
   tools: {
     get_document: {
+      network: { accounts: ["google"] },
       description: "Read document contents, title, structure and current revision. Set includeTabs to retrieve all tab content; otherwise Google returns the first tab.",
       readOnly: true,
       input: object({ documentId, includeTabs: { type: "boolean" } }, ["documentId"]),
       run: (ctx, input) => request(ctx.account("google"), query(document(input.documentId), { includeTabsContent: input.includeTabs })),
     },
     create_document: {
+      network: { accounts: ["google_write"] },
       approval: true,
       description: "Create a blank Google document and return its documentId.",
       input: object({ title: text("Document title") }, ["title"]),
       run: (ctx, input) => request(ctx.account("google_write"), base, json("POST", { title: input.title })),
     },
     append_text: {
+      network: { accounts: ["google_write"] },
       approval: true,
       description: "Append text to a selected document tab, or the first tab by default. Insert a leading newline if the text should start a new paragraph.",
       input: object({ documentId, revisionId, tabId, text: content }, ["documentId", "text"]),
@@ -47,6 +50,7 @@ export default defineApp({
         edit([{ insertText: { endOfSegmentLocation: { tabId: input.tabId }, text: input.text } }], input.revisionId)),
     },
     insert_text: {
+      network: { accounts: ["google_write"] },
       description: "Insert text at a UTF-16 document index from get_document. Use the same tab, index and revision from the read.",
       approval: true,
       input: object({ documentId, revisionId, tabId, index: integer("UTF-16 document index", 1, 100000000), text: content }, ["documentId", "revisionId", "index", "text"]),
@@ -54,6 +58,7 @@ export default defineApp({
         edit([{ insertText: { location: { index: input.index, tabId: input.tabId }, text: input.text } }], input.revisionId)),
     },
     replace_text: {
+      network: { accounts: ["google_write"] },
       description: "Replace all occurrences of exact text in the chosen tab. Without tabId, replacement applies across all tabs. Returns occurrencesChanged.",
       approval: true,
       input: object({

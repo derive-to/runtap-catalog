@@ -31,6 +31,7 @@ export default defineApp({
   skills: { manage_records: { description: "Discover Airtable field schemas and work with records", tools: ["list_bases", "list_tables", "list_records", "create_record", "update_record"], instructions: "Find the base and table IDs, then inspect field types via list_tables. Use exact field IDs or names and cell values matching the field type. Empty fields can be absent from provider responses." } },
   tools: {
     list_bases: {
+      network: { accounts: ["airtable"] },
       readOnly: true, description: "List Airtable bases available to the linked account.",
       input: object({ cursor }, []),
       async run(ctx, { cursor }) {
@@ -39,6 +40,7 @@ export default defineApp({
       },
     },
     list_tables: {
+      network: { accounts: ["airtable"] },
       readOnly: true, description: "Inspect table field definitions, data types, and views within a base.",
       input: object({ baseId: table.baseId }, ["baseId"]),
       async run(ctx, { baseId }) {
@@ -47,6 +49,7 @@ export default defineApp({
       },
     },
     list_records: {
+      network: { accounts: ["airtable"] },
       readOnly: true, description: "List records from a table with optional view and Airtable formula filtering.",
       input: object({ ...table, view: text("View ID or name", 200), filter: text("Airtable filter formula", 2000), limit: integer("Page size", 1, 100), cursor }, ["baseId", "tableId"]),
       async run(ctx, { baseId, tableId, view, filter, limit = 25, cursor }) {
@@ -56,21 +59,25 @@ export default defineApp({
       },
     },
     get_record: {
+      network: { accounts: ["airtable"] },
       readOnly: true, description: "Read a record and its populated field values by record ID.",
       input: object({ ...table, recordId }, ["baseId", "tableId", "recordId"]),
       run: (ctx, { baseId, tableId, recordId }) => request(ctx.account("airtable"), tableUrl(baseId, tableId) + "/" + segment(recordId)),
     },
     create_record: {
+      network: { accounts: ["publishing"] },
       approval: true, description: "Create a single Airtable record using named fields. Requires approval.",
       input: object({ ...table, fields }, ["baseId", "tableId", "fields"]),
       run: (ctx, { baseId, tableId, fields }) => request(ctx.account("publishing"), tableUrl(baseId, tableId), json("POST", { fields })),
     },
     update_record: {
+      network: { accounts: ["publishing"] },
       approval: true, description: "Change selected Airtable fields without replacing other values. Requires approval.",
       input: object({ ...table, recordId, fields }, ["baseId", "tableId", "recordId", "fields"]),
       run: (ctx, { baseId, tableId, recordId, fields }) => request(ctx.account("publishing"), tableUrl(baseId, tableId) + "/" + segment(recordId), json("PATCH", { fields })),
     },
     create_records: {
+      network: { accounts: ["publishing"] },
       approval: true, description: "Create up to ten records in one table. Requires approval.",
       input: object({ ...table, records: { type: "array", minItems: 1, maxItems: 10, items: object({ fields }, ["fields"]) } }, ["baseId", "tableId", "records"]),
       async run(ctx, { baseId, tableId, records }) {

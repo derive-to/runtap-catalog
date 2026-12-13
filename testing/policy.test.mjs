@@ -19,6 +19,11 @@ for (const entry of await readdir(directory,{withFileTypes:true})) {
       await appendFile(process.env.RUNTAP_TOOL_LIST,Object.keys(app.tools).map(name=>entry.name+"."+name+"\n").join(""));
     }
     for (const [name,tool] of Object.entries(app.tools)) {
+      const accounts = tool.network?.accounts ?? (tool.network ? [] : Object.keys(app.accounts));
+      const origins = tool.network?.publicOrigins ?? (tool.network ? [] : app.publicOrigins ?? []);
+      assert.ok(accounts.length + origins.length <= 1, name + " should not request unrelated accounts");
+      for (const slot of accounts) assert.ok(Object.hasOwn(app.accounts, slot), name + " unknown account " + slot);
+      for (const origin of origins) assert.ok(app.publicOrigins?.includes(origin), name + " unknown origin");
       assert.ok(tool.description?.trim(),name);
       assert.equal(tool.input.type,"object",name);
       assert.equal(tool.input.additionalProperties,false,name);

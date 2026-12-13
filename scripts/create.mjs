@@ -2,9 +2,11 @@ import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import lock from "../package-lock.json" with { type: "json" };
 import catalog from "../package.json" with { type: "json" };
 
 const { "@runtap/sdk": sdkDependency, esbuild, typescript } = catalog.devDependencies;
+
 const sdk = fileURLToPath(new URL("../" + sdkDependency.slice("file:".length), import.meta.url));
 const publisherScripts = ["build.mjs", "release.mjs"];
 const usage = "Usage: npm run create -- <integration-id> [directory]";
@@ -15,7 +17,7 @@ This Runtap integration summarizes incident counts without connecting an account
 Use Node.js 24 and npm.
 
 \`\`\`sh
-npm install
+npm ci
 npm run check
 npm test
 npm run build
@@ -32,7 +34,7 @@ npm run release -- --initial --id first --output dist/first-release
 \`\`\`
 
 Extract \`dist/first-release/catalog-first.tar.gz\` and serve the extracted files
-at a public HTTPS origin. In Runtap, open **Catalog**, open **Custom catalog**,
+at a public HTTPS origin. In Runtap, go to **Connections → Integrations**, choose **Add integration**, open **Catalog sources**,
 and load the direct \`index.json\` URL without a query string. Review the
 permissions and install the app. Run \`summarize_incidents\` with \`{"open":3,"resolved":8}\`
 and expect a total of 11.
@@ -112,6 +114,16 @@ export async function create(id, destination) {
     },
     devDependencies: { "@runtap/sdk": sdkDependency, esbuild, typescript },
   };
+  const packages = { "": project };
+  for (const name of Object.keys(project.devDependencies)) {
+    const key = "node_modules/" + name;
+    packages[key] = lock.packages[key];
+    for (const binary of Object.keys(packages[key].optionalDependencies ?? {})) {
+      const path = "node_modules/" + binary;
+      packages[path] = lock.packages[path];
+    }
+  }
+  const projectLock = { name: id, version: project.version, lockfileVersion: lock.lockfileVersion, requires: true, packages };
   const title = id.split("-").filter(Boolean).map(part => part[0].toUpperCase() + part.slice(1)).join(" ");
   const manifest = {
     id, title, version: "0.1.0",
@@ -133,6 +145,7 @@ export async function create(id, destination) {
     ]);
     await finish([
       writeFile(join(root, "package.json"), json(project)),
+      writeFile(join(root, "package-lock.json"), json(projectLock)),
       writeFile(join(root, "tsconfig.json"), json(config)),
       writeFile(join(root, ".gitignore"), "node_modules/\ndist/\nselection/\n"),
       writeFile(join(root, "README.md"), readme(id, title)),

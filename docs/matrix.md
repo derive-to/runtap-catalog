@@ -30,7 +30,7 @@ The [workflow tests](../journeys/README.md) cover browser approvals, real MCP cl
 | [PostHog](#posthog) | 7 | 1 | 7 | posthog · personal · Bearer |
 | [Salesforce](#salesforce) | 8 | 3 | 8 | salesforce · personal · OAuth |
 | [Sentry](#sentry) | 8 | 1 | 8 | sentry · personal · Bearer |
-| [Slack](#slack) | 9 | 3 | 9 | publishing · app · OAuth, slack · app · OAuth |
+| [Slack](#slack) | 9 | 3 | 9 | publishing · app · OAuth, reactions · app · OAuth, slack · app · OAuth |
 | [Stripe](#stripe) | 11 | 1 | 11 | billing · personal · Bearer |
 | [Supabase](#supabase) | 8 | 1 | 8 | supabase · personal · Bearer |
 | [Telegram](#telegram) | 6 | 2 | 6 | bot · app · path:bot |
@@ -514,7 +514,7 @@ Connect a Sentry bearer token with event:read, project:read, and org:read scopes
 
 Read channels and threads, post updates and react to messages.
 
-Register a Slack app with the Runtap redirect URL and connect its bot by OAuth. Approve the requested scopes and invite the bot to your channels. Read channel history and threads in conversations opened directly with the bot. Connect the publishing slot separately for approved changes.
+Register a Slack app with Runtap’s redirect URL and invite its bot to the channel. To send a report, connect publishing with chat:write. Connect reading only to browse conversations, or reactions to add emoji. You can reuse the same Slack workspace.
 
 [API 1](https://docs.slack.dev/reference/methods/) · [API 2](https://docs.slack.dev/apis/web-api/rate-limits/) · [API 3](https://docs.slack.dev/authentication/verifying-requests-from-slack/) · [API 4](https://docs.slack.dev/ai/slack-mcp-server/)
 

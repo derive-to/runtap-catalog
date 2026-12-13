@@ -71,12 +71,14 @@ export default defineApp({
   },
   tools: {
     get_profile: {
+      network: { accounts: ["microsoft"] },
       description: "Read the connected account's ID, name and email address.",
       readOnly: true,
       input: object({}, []),
       run: ctx => request(ctx.account("microsoft"), query(base, { $select: "id,displayName,mail,userPrincipalName" })),
     },
     list_messages: {
+      network: { accounts: ["microsoft"] },
       description: "Read recent email previews from a selected mail folder, defaulting to Inbox. Continue with @odata.nextLink.",
       readOnly: true,
       input: object({ mailFolder: text("Mail folder ID or well-known name such as sentitems"), pageSize, nextLink }, []),
@@ -87,12 +89,14 @@ export default defineApp({
         })),
     },
     get_message: {
+      network: { accounts: ["microsoft"] },
       description: "Read an email with its body and content type, recipients and Outlook link.",
       readOnly: true,
       input: object({ messageId }, ["messageId"]),
       run: (ctx, input) => request(ctx.account("microsoft"), base + "/messages/" + segment(input.messageId)),
     },
     list_attachments: {
+      network: { accounts: ["microsoft"] },
       description: "List attachment metadata for one Outlook message. Attachment bytes are excluded.",
       readOnly: true,
       input: object({ messageId, nextLink, pageSize }, ["messageId"]),
@@ -102,12 +106,14 @@ export default defineApp({
         })),
     },
     create_draft: {
+      network: { accounts: ["microsoft_draft"] },
       approval: true,
       description: "Save a plain-text Outlook draft. Returns a message ID for locating the working copy.",
       input: mail,
       run: (ctx, input) => request(ctx.account("microsoft_draft"), base + "/messages", json("POST", message(input))),
     },
     send_message: {
+      network: { accounts: ["microsoft_send"] },
       description: "Send a new plain-text Outlook message with the exact approved To, Cc, Bcc, subject and body. A successful response means Outlook accepted the request.",
       approval: true,
       input: mail,
@@ -117,12 +123,14 @@ export default defineApp({
       },
     },
     list_calendars: {
+      network: { accounts: ["microsoft"] },
       description: "List Outlook calendars available to the connected account. Continue with @odata.nextLink.",
       readOnly: true,
       input: object({ nextLink, pageSize }, []),
       run: (ctx, input) => request(ctx.account("microsoft"), page(base + "/calendars", input.nextLink, { $top: input.pageSize ?? 25 })),
     },
     list_events: {
+      network: { accounts: ["microsoft"] },
       description: "Read event instances, including recurring occurrences, in a time window. Supply start and end on the first request and continue with @odata.nextLink.",
       readOnly: true,
       input: object({ calendarId, start: dateTime, end: dateTime, nextLink, pageSize }, []),
@@ -136,6 +144,7 @@ export default defineApp({
       },
     },
     create_event: {
+      network: { accounts: ["microsoft_calendar_write"] },
       description: "Create an Outlook event and invite any supplied attendees. Use a unique transactionId and reuse it when retrying the same creation.",
       approval: true,
       input: object({
@@ -153,6 +162,7 @@ export default defineApp({
         })),
     },
     list_drive_items: {
+      network: { accounts: ["microsoft"] },
       description: "List files and folders in OneDrive root or a folder item. Returns file IDs and web links, with @odata.nextLink for pagination.",
       readOnly: true,
       input: object({ folderId, nextLink, pageSize }, []),
@@ -162,6 +172,7 @@ export default defineApp({
         })),
     },
     get_drive_item: {
+      network: { accounts: ["microsoft"] },
       description: "Read a OneDrive item's file or folder metadata and web link.",
       readOnly: true,
       input: object({ itemId: text("OneDrive item ID") }, ["itemId"]),

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { publish } from "../scripts/build.mjs";
 import { feed, providers } from "./provider.mjs";
-import { browserJson, cleanup, daemon } from "./runtime.mjs";
+import { browserJson, cleanup, daemon, openCatalog as browse } from "./runtime.mjs";
 
 test("the entire feed is searchable and every release can be inspected without installing", {timeout: 180000}, async t => {
   const directory = await mkdtemp(join(tmpdir(),"rt-feed-"));
@@ -21,8 +21,7 @@ test("the entire feed is searchable and every release can be inspected without i
     const page = await browser.newPage();
     page.setDefaultTimeout(10000);
     await page.goto(host.pairing);
-    await page.getByRole("link",{name:"Catalog",exact:true}).click();
-    await page.getByText("Custom catalog",{exact:true}).click();
+    await browse(page);
     await page.getByLabel("Custom catalog URL").fill(feed);
     await page.getByRole("button",{name:"Load catalog"}).click();
     await page.getByRole("button",{name:"Install GitHub",exact:true}).waitFor();
@@ -36,7 +35,7 @@ test("the entire feed is searchable and every release can be inspected without i
     await page.getByRole("button",{name:"Install GitHub",exact:true}).click();
     const manifestResponse = await inspect;
     assert.ok(manifestResponse.ok(),await manifestResponse.text());
-    await page.getByRole("button",{name:"Install app",exact:true}).waitFor();
+    await page.getByRole("button",{name:"Install GitHub",exact:true}).waitFor();
     if (evidence) await page.screenshot({path:join(evidence,"permissions.png"),fullPage:true});
     await page.setViewportSize({width:390,height:844});
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -76,8 +75,7 @@ test("discover by task, install and connect GitHub from the catalog", { timeout:
     const button = name => page.getByRole("button", { name, exact: true });
     const link = name => page.getByRole("link", { name, exact: true });
     await page.goto(host.pairing);
-    await link("Catalog").click();
-    await page.getByText("Custom catalog", { exact: true }).click();
+    await browse(page);
     await page.getByLabel("Custom catalog URL").fill(feed);
     await button("Load catalog").click();
     await button("Install GitHub").waitFor();
@@ -90,10 +88,10 @@ test("discover by task, install and connect GitHub from the catalog", { timeout:
       await button("Install " + service).waitFor();
     }
     await button("Install GitHub").click();
-    await button("Install app").click();
+    await button("Install GitHub").click();
     await page.waitForURL(url => url.searchParams.get("app") === "github");
     const openCatalog = async () => {
-      await link("Catalog").click();
+      await browse(page);
       await button(new URL(feed).hostname).click();
       await link("Open github").waitFor();
       await search.fill("github");
@@ -106,10 +104,10 @@ test("discover by task, install and connect GitHub from the catalog", { timeout:
     await button("Save account link").click();
     await page.getByText("Signed in as sam", { exact: true }).waitFor();
     await openCatalog();
-    await link("Account linked").waitFor();
+    await link("Connected").waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (process.env.RUNTAP_EVIDENCE) await page.screenshot({path:join(process.env.RUNTAP_EVIDENCE,"linked.png")});
-    await link("Account linked").click();
+    await link("Connected").click();
     await page.getByText("Signed in as sam", { exact: true }).waitFor();
     assert.deepEqual(provider.problems, []);
   } finally {

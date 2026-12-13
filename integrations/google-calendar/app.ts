@@ -51,6 +51,7 @@ export default defineApp({
   },
   tools: {
     list_calendars: {
+      network: { accounts: ["google"] },
       description: "List calendars the connected user has added, with IDs, time zones, access roles and nextPageToken.",
       readOnly: true,
       input: object({ pageToken, pageSize }, []),
@@ -59,6 +60,7 @@ export default defineApp({
       })),
     },
     list_events: {
+      network: { accounts: ["google"] },
       description: "List events or recurring instances in chronological order. Bounds use RFC3339 timestamps; continue with nextPageToken.",
       readOnly: true,
       input: object({ calendarId, timeMin: timestamp, timeMax: timestamp, query: text("Event text search"), pageToken, pageSize }, []),
@@ -68,6 +70,7 @@ export default defineApp({
       })),
     },
     sync_events: {
+      network: { accounts: ["google"] },
       description: "Read a calendar change feed. Omit syncToken for a baseline, follow nextPageToken, and save nextSyncToken from the final page. If Google returns 410, rebuild the baseline.",
       readOnly: true,
       input: object({ calendarId, syncToken: text("Token from nextSyncToken", 4000), pageToken }, []),
@@ -76,12 +79,14 @@ export default defineApp({
       })),
     },
     get_event: {
+      network: { accounts: ["google"] },
       description: "Read a specific event by its Google event ID, including attendees and conference details.",
       readOnly: true,
       input: object({ calendarId, eventId }, ["eventId"]),
       run: (ctx, input) => request(ctx.account("google"), events(input.calendarId) + "/" + segment(input.eventId)),
     },
     free_busy: {
+      network: { accounts: ["google"] },
       description: "Check busy intervals across selected calendars without reading their event details.",
       readOnly: true,
       input: object({
@@ -91,6 +96,7 @@ export default defineApp({
       run: (ctx, input) => availability(ctx.account("google"), input.calendarIds, input.timeMin, input.timeMax, input.timeZone),
     },
     create_event: {
+      network: { accounts: ["google_write"] },
       description: "Create a timed or all-day event. Use matching start and end forms. All-day end dates are exclusive; invitations default to all attendees.",
       approval: true,
       input: object({ calendarId, ...eventFields, sendUpdates: notifications }, ["summary", "start", "end"]),
@@ -98,6 +104,7 @@ export default defineApp({
         query(events(calendarId), { sendUpdates: sendUpdates ?? "all" }), json("POST", event)),
     },
     update_event: {
+      network: { accounts: ["google_write"] },
       description: "Patch event details. Omitted fields are left as-is; providing attendees replaces the attendee list.",
       approval: true,
       input: object({ calendarId, eventId, ...eventFields, sendUpdates: notifications }, ["eventId"]),
@@ -105,6 +112,7 @@ export default defineApp({
         query(events(calendarId) + "/" + segment(eventId), { sendUpdates: sendUpdates ?? "all" }), json("PATCH", event)),
     },
     delete_event: {
+      network: { accounts: ["google_write"] },
       description: "Cancel an event and notify its attendees by default.",
       approval: true,
       input: object({ calendarId, eventId, sendUpdates: notifications }, ["eventId"]),

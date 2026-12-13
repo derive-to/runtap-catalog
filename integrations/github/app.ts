@@ -85,11 +85,13 @@ export default defineApp({
   },
   tools: {
     list_repositories: {
+      network: { accounts: ["github"] },
       description: "List repositories accessible to the signed-in user and return the next page number.",
       input: object(pagination, []), readOnly: true,
       run: (ctx, input) => paged(ctx.account("github"), "/user/repos", input.page, input.limit, { sort: "updated" }),
     },
     get_public_repository: {
+      network: { publicOrigins: [origin] },
       description: "Get public repository stars, defaultBranch and openIssues (includes pull requests) without an account. Set includeIssueCount to return openIssueCount excluding pull requests.",
       input: object({ ...repository, includeIssueCount: { type: "boolean", title: "Count open issues separately from pull requests" } }, ["owner", "repo"]), readOnly: true,
       async run(ctx, input) {
@@ -106,56 +108,67 @@ export default defineApp({
       },
     },
     get_repository: {
+      network: { accounts: ["github"] },
       description: "Get a repository's default branch, visibility, description and URLs.",
       input: object(repository, ["owner", "repo"]), readOnly: true,
       run: (ctx, input) => github(ctx.account("github"), repoPath(input)),
     },
     search_issues: {
+      network: { accounts: ["github"] },
       description: "Search issues and pull requests using GitHub qualifiers such as repo:OWNER/REPO, is:issue, is:pr and is:open.",
       input: object({ q: text("GitHub issue search query"), ...pagination }, ["q"]), readOnly: true,
       run: (ctx, { q, page, limit }) => paged(ctx.account("github"), "/search/issues", page, limit, { q }),
     },
     get_issue: {
+      network: { accounts: ["github"] },
       description: "Retrieve an issue by its repository-local number, including its body, labels and assignees.",
       input: object(item, ["owner", "repo", "number"]), readOnly: true,
       run: (ctx, input) => github(ctx.account("github"), `${repoPath(input)}/issues/${input.number}`),
     },
     list_issue_comments: {
+      network: { accounts: ["github"] },
       description: "Read a page of comments on an issue or the conversation of a pull request.",
       input: object({ ...item, ...pagination }, ["owner", "repo", "number"]), readOnly: true,
       run: (ctx, input) => paged(ctx.account("github"), `${repoPath(input)}/issues/${input.number}/comments`, input.page, input.limit),
     },
     create_issue: {
+      network: { accounts: ["github"] },
       description: "Open an issue with a title and optional Markdown body. Requires approval.",
       input: object({ ...repository, title: text("Issue title", 256), body: text("Issue Markdown body", 65536), labels: { type: "array", items: text("Existing label name", 100), maxItems: 25 } }, ["owner", "repo", "title"]), approval: true,
       run: (ctx, input) => github(ctx.account("github"), `${repoPath(input)}/issues`, "POST", { title: input.title, body: input.body, labels: input.labels }),
     },
     comment_on_issue: {
+      network: { accounts: ["github"] },
       description: "Post a Markdown comment to an issue or pull request conversation. Requires approval.",
       input: object({ ...item, body: text("Comment Markdown body", 65536) }, ["owner", "repo", "number", "body"]), approval: true,
       run: (ctx, input) => github(ctx.account("github"), `${repoPath(input)}/issues/${input.number}/comments`, "POST", { body: input.body }),
     },
     list_pull_requests: {
+      network: { accounts: ["github"] },
       description: "List pull requests in a repository with an optional state filter.",
       input: object({ ...repository, state, ...pagination }, ["owner", "repo"]), readOnly: true,
       run: (ctx, input) => paged(ctx.account("github"), `${repoPath(input)}/pulls`, input.page, input.limit, { state: input.state }),
     },
     get_pull_request: {
+      network: { accounts: ["github"] },
       description: "Read a pull request's description, branches, review metadata and merge state.",
       input: object(item, ["owner", "repo", "number"]), readOnly: true,
       run: (ctx, input) => github(ctx.account("github"), `${repoPath(input)}/pulls/${input.number}`),
     },
     list_pull_request_files: {
+      network: { accounts: ["github"] },
       description: "Inspect changed files in a pull request with per-file status and available patch text.",
       input: object({ ...item, ...pagination }, ["owner", "repo", "number"]), readOnly: true,
       run: (ctx, input) => paged(ctx.account("github"), `${repoPath(input)}/pulls/${input.number}/files`, input.page, input.limit ?? 15),
     },
     list_workflow_runs: {
+      network: { accounts: ["github"] },
       description: "List recent GitHub Actions runs by repository, with optional branch or commit SHA filters.",
       input: object({ ...repository, branch: text("Branch name"), headSha: text("Full commit SHA, such as a pull request's head.sha", 64), ...pagination }, ["owner", "repo"]), readOnly: true,
       run: (ctx, input) => paged(ctx.account("github"), `${repoPath(input)}/actions/runs`, input.page, input.limit, { branch: input.branch, head_sha: input.headSha }),
     },
     list_workflow_jobs: {
+      network: { accounts: ["github"] },
       description: "Read GitHub Actions jobs and individual step conclusions for a workflow run. Defaults to its latest attempt.",
       input: object({
         ...repository,
@@ -166,6 +179,7 @@ export default defineApp({
       run: (ctx, input) => paged(ctx.account("github"), `${repoPath(input)}/actions/runs/${input.runId}/jobs`, input.page, input.limit, { filter: input.filter }),
     },
     list_releases: {
+      network: { accounts: ["github"] },
       description: "List repository releases and their published notes and artifacts.",
       input: object({ ...repository, ...pagination }, ["owner", "repo"]), readOnly: true,
       run: (ctx, input) => paged(ctx.account("github"), `${repoPath(input)}/releases`, input.page, input.limit),

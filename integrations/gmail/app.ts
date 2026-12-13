@@ -101,6 +101,7 @@ export default defineApp({
   },
   tools: {
     search_messages: {
+      network: { accounts: ["google"] },
       description: "Search Gmail using inbox syntax such as from:, subject:, after: or label:. Returns message and thread IDs; use get_message to read a result.",
       readOnly: true,
       input: object({ query: text("Gmail query", 2000), pageToken, pageSize,
@@ -110,6 +111,7 @@ export default defineApp({
       })),
     },
     get_message: {
+      network: { accounts: ["google"] },
       description: "Read a Gmail message and its headers. Full format includes decoded inline plain-text parts when present and MIME attachment references.",
       readOnly: true,
       input: object({ messageId, format }, ["messageId"]),
@@ -121,6 +123,7 @@ export default defineApp({
       },
     },
     get_thread: {
+      network: { accounts: ["google"] },
       description: "Get the conversation and its collected messages by Gmail thread ID. Choose metadata to reduce response size.",
       readOnly: true,
       input: object({ threadId: text("Gmail thread ID"), format }, ["threadId"]),
@@ -129,12 +132,14 @@ export default defineApp({
       })),
     },
     list_labels: {
+      network: { accounts: ["google"] },
       description: "List system and user labels with IDs for organizing mail.",
       readOnly: true,
       input: object({}, []),
       run: ctx => request(ctx.account("google"), base + "/labels"),
     },
     modify_labels: {
+      network: { accounts: ["google_organize"] },
       description: "Add or remove labels on a message. Remove INBOX to archive or UNREAD to mark as read.",
       approval: true,
       input: object({ messageId,
@@ -145,6 +150,7 @@ export default defineApp({
         base + "/messages/" + segment(messageId) + "/modify", json("POST", labels)),
     },
     list_drafts: {
+      network: { accounts: ["google"] },
       description: "List existing drafts and their IDs. Continue with nextPageToken.",
       readOnly: true,
       input: object({ pageToken, pageSize }, []),
@@ -153,12 +159,14 @@ export default defineApp({
       })),
     },
     get_draft: {
+      network: { accounts: ["google"] },
       description: "Review the saved draft and its message before sending.",
       readOnly: true,
       input: object({ draftId }, ["draftId"]),
       run: (ctx, input) => request(ctx.account("google"), base + "/drafts/" + segment(input.draftId)),
     },
     create_draft: {
+      network: { accounts: ["google_compose"] },
       approval: true,
       description: "Save a plain-text email draft for review. Returns a draft ID and sends no email.",
       input: object(draft, ["to", "subject", "body"]),
@@ -167,6 +175,7 @@ export default defineApp({
       })),
     },
     send_draft: {
+      network: { accounts: ["google_compose"] },
       description: "Replace a draft with the exact approved To, Cc, Bcc, subject and plain-text body and send it in one Gmail request. Existing draft content and attachments are replaced.",
       approval: true,
       input: object({ draftId, ...draft }, ["draftId", "to", "subject", "body"]),
@@ -175,6 +184,7 @@ export default defineApp({
       })),
     },
     list_history: {
+      network: { accounts: ["google"] },
       description: "Read mailbox changes after a stored Gmail history ID. Use get_profile for a new baseline if the starting ID has expired (404).",
       readOnly: true,
       input: object({ startHistoryId: text("Last stored history ID"), pageToken, pageSize }, ["startHistoryId"]),
@@ -183,6 +193,7 @@ export default defineApp({
       })),
     },
     get_profile: {
+      network: { accounts: ["google"] },
       description: "Read the mailbox address and current history ID.",
       readOnly: true,
       input: object({}, []),

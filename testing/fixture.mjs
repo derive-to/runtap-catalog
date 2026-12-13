@@ -35,7 +35,11 @@ export async function fixture(testUrl, respond) {
     const tool = app.tools[name];
     if (!tool) throw new Error("Unknown tool " + name);
     if (!validator.validate(tool.input, input)) throw new Error(validator.errorsText());
+    const start = requests.length;
     const result = await tool.run(caller, input);
+    if (tool.network && requests.slice(start).some(request => !tool.network.accounts?.includes(request.slot))) {
+      throw new Error(name + " used an account outside its tool permissions");
+    }
     if (process.env.RUNTAP_CONTRACT_LOG) {
       appendFileSync(process.env.RUNTAP_CONTRACT_LOG, new URL(".",testUrl).pathname.split("/").at(-2)+"."+name+"\n");
     }

@@ -46,26 +46,30 @@ const event = object({
   user: text("Sender ID", 32),
 }, ["id", "type", "channel"]);
 
-const reader = {
-      origin, scope: "app",
-      oauth: {
-        authorizationEndpoint: origin + "/oauth/v2/authorize",
-        tokenEndpoint: origin + "/api/oauth.v2.access",
-        scopeSeparator: ",",
-        tokenType: "bot",
-        tokenIdentityField: "/team/id",
-        scopes: ["channels:read", "channels:history", "groups:read", "groups:history", "im:read", "im:history", "users:read"],
-      },
-      async health({ account }: { account: Broker }) {
-        await slack(account, "conversations.list", { limit: 1 });
-      },
-    } as const;
+function bot(...scopes: string[]) {
+  return {
+    origin, scope: "app",
+    oauth: {
+      authorizationEndpoint: origin + "/oauth/v2/authorize",
+      tokenEndpoint: origin + "/api/oauth.v2.access",
+      scopeSeparator: ",",
+      tokenType: "bot",
+      tokenIdentityField: "/team/id",
+      scopes,
+    },
+    async health({ account }: { account: Broker }) {
+      const result = await slack<{ team: string; user: string }>(account, "auth.test");
+      return { displayName: [result.team, result.user].filter(Boolean).join(" · ") };
+    },
+  } as const;
+}
 
 export default defineApp({
   name: "Slack",
   accounts: {
-    slack: reader,
-    publishing: { ...reader, oauth: { ...reader.oauth, scopes: [...reader.oauth.scopes, "chat:write", "reactions:write"] } },
+    slack: bot("channels:read", "channels:history", "groups:read", "groups:history", "im:read", "im:history", "users:read"),
+    publishing: bot("chat:write"),
+    reactions: bot("reactions:write"),
   },
   events: {
     channel_message: { description: "A signed Slack message event from a configured conversation", payload: event, filters: { channel } },
@@ -106,6 +110,7 @@ export default defineApp({
   },
   tools: {
     list_conversations: {
+      network: { accounts: ["slack"] },
       readOnly: true, description: "Find visible Slack conversations and their IDs. Private channels require bot membership.",
       input: object({ ...page, types: { type: "string", enum: ["public_channel", "private_channel", "im"] } }, []),
       async run(ctx, { cursor, limit = 100, types = "public_channel" }) {
@@ -114,6 +119,7 @@ export default defineApp({
       },
     },
     get_conversation: {
+      network: { accounts: ["slack"] },
       readOnly: true, description: "Get the name, topic, purpose and access details for a conversation ID.",
       input: object({ channel }, ["channel"]),
       async run(ctx, input) {
@@ -121,6 +127,7 @@ export default defineApp({
       },
     },
     list_messages: {
+      network: { accounts: ["slack"] },
       readOnly: true, description: "Read a page of recent top-level messages in a conversation the token can access.",
       input: object({ channel, ...historyPage, oldest: timestamp, latest: timestamp }, ["channel"]),
       async run(ctx, { limit = 15, ...input }) {
@@ -129,6 +136,7 @@ export default defineApp({
       },
     },
     list_thread_replies: {
+      network: { accounts: ["slack"] },
       readOnly: true, description: "Read replies in a direct-message thread accessible to the installed Slack bot.",
       input: object({ channel, ts: timestamp, ...historyPage }, ["channel", "ts"]),
       async run(ctx, { limit = 15, ...input }) {
@@ -137,6 +145,7 @@ export default defineApp({
       },
     },
     get_message_permalink: {
+      network: { accounts: ["slack"] },
       readOnly: true, description: "Turn a conversation ID and message timestamp into a shareable Slack link.",
       input: object({ channel, ts: timestamp }, ["channel", "ts"]),
       async run(ctx, { channel, ts }) {
@@ -144,6 +153,7 @@ export default defineApp({
       },
     },
     get_user: {
+      network: { accounts: ["slack"] },
       readOnly: true, description: "Look up a Slack member by user ID to resolve their name and mention.",
       input: object({ user: text("Slack user ID", 32) }, ["user"]),
       async run(ctx, input) {
@@ -151,6 +161,7 @@ export default defineApp({
       },
     },
     post_message: {
+      network: { accounts: ["publishing"] },
       approval: true, description: "Send a Slack message to a conversation or reply in a thread." + sent,
       input: object({ channel, text: text("Message text in Slack mrkdwn", 4000), threadTs: timestamp }, ["channel", "text"]),
       async run(ctx, { channel, text, threadTs }) {
@@ -161,6 +172,7 @@ export default defineApp({
       },
     },
     update_message: {
+      network: { accounts: ["publishing"] },
       approval: true, description: "Replace the text of a message posted by the connected Slack identity." + sent,
       input: object({ channel, ts: timestamp, text: text("Replacement text in Slack mrkdwn", 4000) }, ["channel", "ts", "text"]),
       async run(ctx, input) {
@@ -169,10 +181,11 @@ export default defineApp({
       },
     },
     add_reaction: {
+      network: { accounts: ["reactions"] },
       approval: true, description: "Add an emoji reaction to a message." + sent,
       input: object({ channel, ts: timestamp, name: text("Emoji name without colons", 100) }, ["channel", "ts", "name"]),
       async run(ctx, { ts, ...input }) {
-        await slack(ctx.account("publishing"), "reactions.add", { ...input, timestamp: ts }, true);
+        await slack(ctx.account("reactions"), "reactions.add", { ...input, timestamp: ts }, true);
         return { added: true };
       },
     },

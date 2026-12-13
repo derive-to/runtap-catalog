@@ -30,6 +30,7 @@ export default defineApp({
   },
   tools: {
     search_files: {
+      network: { accounts: ["google"] },
       description: "Search non-trashed files by name, content, parent or MIME type. Supply a shared drive ID to search that drive. Continue with nextPageToken.",
       readOnly: true,
       input: object({
@@ -50,6 +51,7 @@ export default defineApp({
       },
     },
     list_shared_drives: {
+      network: { accounts: ["google"] },
       description: "List shared drives visible to the connected Google Workspace account.",
       readOnly: true,
       input: object({ pageToken, pageSize }, []),
@@ -58,6 +60,7 @@ export default defineApp({
       })),
     },
     get_file: {
+      network: { accounts: ["google"] },
       description: "Read a file's name, MIME type, parent folder, web URL and other metadata. Supports shared drives.",
       readOnly: true,
       input: object({ fileId }, ["fileId"]),
@@ -66,6 +69,7 @@ export default defineApp({
       })),
     },
     export_text: {
+      network: { accounts: ["google"] },
       description: "Export a Google Doc as plain text, or the first tab of a Google Sheet as CSV. Use the matching format for the file type.",
       readOnly: true,
       input: object({ fileId, format: { enum: ["text/plain", "text/csv"] } }, ["fileId", "format"]),
@@ -77,6 +81,7 @@ export default defineApp({
       },
     },
     create_folder: {
+      network: { accounts: ["google_write"] },
       approval: true,
       description: "Create a folder under the given parent ID or at the user's Drive root.",
       input: object({ name: text("Folder name"), parentId: text("Parent folder ID") }, ["name"]),
@@ -88,6 +93,7 @@ export default defineApp({
       })),
     },
     move_file: {
+      network: { accounts: ["google_write"] },
       description: "Move a file from its current parent to a destination folder. Read current metadata first to obtain the existing parent ID.",
       approval: true,
       input: object({ fileId, fromParentId: text("Current parent folder ID"), toParentId: text("Destination folder ID") },
@@ -97,6 +103,7 @@ export default defineApp({
       }), json("PATCH", {})),
     },
     trash_file: {
+      network: { accounts: ["google_write"] },
       description: "Move a Drive file into trash. This preserves the ability to restore it.",
       approval: true,
       input: object({ fileId }, ["fileId"]),
@@ -105,12 +112,14 @@ export default defineApp({
       }), json("PATCH", { trashed: true })),
     },
     get_changes_start_token: {
+      network: { accounts: ["google"] },
       description: "Get the current cursor for future Drive changes. Save startPageToken and pass it to list_changes.",
       readOnly: true,
       input: object({ driveId }, []),
       run: (ctx, input) => request(ctx.account("google"), query(base + "/changes/startPageToken", { driveId: input.driveId, supportsAllDrives: true })),
     },
     list_changes: {
+      network: { accounts: ["google"] },
       description: "Read changes to Drive files, including removals. Continue with nextPageToken, or save newStartPageToken when caught up.",
       readOnly: true,
       input: object({ driveId, pageToken, pageSize }, ["pageToken"]),

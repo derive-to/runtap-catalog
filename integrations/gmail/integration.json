@@ -2,7 +2,7 @@
   "id": "gmail",
   "title": "Gmail",
   "description": "Search email threads, organize messages with labels and send reviewed drafts.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Use a Google OAuth web client with Gmail API enabled. Connect google to read mail, google_compose to save and send drafts, or google_organize for label changes using Gmail's modify grant. Select the same saved identity to add access.",
   "docs": [
     "https://developers.google.com/workspace/gmail/api/reference/rest",

@@ -98,7 +98,7 @@ test("Runtap installs, reviews a new network permission, and removes an external
     browser = await chromium.launch({ executablePath: process.env.RUNTAP_BROWSER_EXECUTABLE });
     const page = await browser.newPage();
     await page.goto(host.pairing);
-    await page.getByRole("link", { name: "Catalog", exact: true }).waitFor();
+    await page.getByRole("link", { name: "Connections", exact: true }).waitFor();
     const api = (path, method, data, status) => browserJson(page, origin, path, method, data, status);
     const app = "/api/apps/" + id;
     const listed = async () => {
@@ -158,9 +158,10 @@ test("Runtap installs, reviews a new network permission, and removes an external
     sameBytes.apps[0].release = "0.2.1";
     await writeFile(indexPath, JSON.stringify(sameBytes));
     await page.goto(origin+"/catalog");
+    await page.getByRole("button", { name: "Catalog sources", exact: true }).click();
     await page.getByRole("button",{name:"catalog.runtap.test",exact:true}).click();
     await page.getByRole("button",{name:"Review update"}).click();
-    await page.getByRole("button",{name:"Update app",exact:true}).click();
+    await page.getByRole("button",{name:"Update Helpdesk Status",exact:true}).click();
     await page.waitForURL(address => address.pathname === "/apps" && address.searchParams.get("app") === id);
     const [updated] = await api("/api/apps");
     assert.equal(updated.catalog.release,"0.2.1");

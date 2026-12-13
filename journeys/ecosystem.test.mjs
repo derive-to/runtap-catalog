@@ -28,7 +28,7 @@ const tools = [
 async function install(page, origin, id, label, throughUi) {
   if (throughUi) {
     await page.goto(origin + "/catalog");
-    await page.getByText("Custom catalog", { exact: true }).click();
+    await page.getByRole("button", { name: "Catalog sources", exact: true }).click();
     await page.getByLabel("Custom catalog URL").fill(feed);
     await page.getByRole("button", { name: "Load catalog", exact: true }).click();
     const inspect = page.waitForResponse(response =>
@@ -37,7 +37,7 @@ async function install(page, origin, id, label, throughUi) {
     await page.getByRole("button", { name: "Install " + label, exact: true }).click();
     const manifestResponse = await inspect;
     assert.ok(manifestResponse.ok(),await manifestResponse.text());
-    await page.getByRole("button", { name: "Install app", exact: true }).click();
+    await page.getByRole("button", { name: "Install " + label, exact: true }).click();
     await page.waitForURL(address => address.pathname === "/apps" && address.searchParams.get("app") === id);
     await page.getByRole("heading", { name: label, exact: true }).waitFor();
     return;
@@ -95,6 +95,9 @@ async function runProgram(client, page, provider, names, code, approvals) {
     await page.goto(approval_url);
     const item = page.locator("#approval-" + approval_id);
     const proposal = item.getByRole("textbox", { name: "Input for " + tool, exact: true });
+    const editor = item.getByText("Edit input as JSON", { exact: true });
+    await editor.waitFor();
+    if (!await proposal.isVisible()) await editor.click();
     const data = JSON.parse(await proposal.inputValue());
     for (const [key, expected] of Object.entries(input)) {
       if (typeof expected === "string" && !edit) assert.ok(data[key].includes(expected), JSON.stringify(data));
@@ -137,7 +140,7 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
       }
     });
     await page.goto(host.pairing);
-    await page.getByRole("link", { name: "Catalog", exact: true }).waitFor();
+    await page.getByRole("link", { name: "Connections", exact: true }).waitFor();
     for (const [id, label] of integrations) await install(page, origin, id, label, id === "github");
     await connectToken(page, origin, "github", "https://api.github.com");
     await connectToken(page, origin, "sentry", "https://sentry.io");

@@ -116,7 +116,7 @@ test("installed catalog tools use the correct broker credential and metadata bou
     const page = await browser.newPage();
     page.setDefaultTimeout(15000);
     await page.goto(host.pairing);
-    await page.getByRole("link", { name: "Catalog", exact: true }).waitFor();
+    await page.getByRole("link", { name: "Connections", exact: true }).waitFor();
     const entries = await browserJson(page, origin, "/api/catalog?" + new URLSearchParams({ feed }));
     for (const id of integrations) {
       const entry = entries.find(entry => entry.id === id);

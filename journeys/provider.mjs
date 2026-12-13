@@ -162,6 +162,7 @@ export async function providers(directory, catalog, extra = {}) {
         break;
       case "slack.com":
         assert.equal(grant?.species, "slack");
+        if (path === "/api/auth.test") return { ok: true, team: "Acme", user: "Updates" };
         if (path === "/api/conversations.list" && url.searchParams.get("cursor") === "invalid") {
           return { ok:false, error:"invalid_cursor", detail:"private-diagnostic" };
         }
@@ -171,7 +172,7 @@ export async function providers(directory, catalog, extra = {}) {
         }
         if (path === "/api/conversations.list") return { ok: true, channels: [] };
         if (path === "/api/chat.postMessage" && method === "POST") {
-          assert.ok(grant.scope.includes("chat:write"));
+          assert.equal(grant.scope, "chat:write");
           writes.push({ tool: "slack.post_message", ...body() });
           return { ok: true, channel: body().channel, ts: "1766000000.001" };
         }

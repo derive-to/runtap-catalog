@@ -76,6 +76,9 @@ test("updates a message and adds a reaction using Slack's distinct timestamp fie
     ["https://slack.com/api/chat.update", "POST", { channel, ts, text: "Follow-up complete" }],
     ["https://slack.com/api/reactions.add", "POST", { channel, timestamp: ts, name: "white_check_mark" }],
   ]);
+  assert.deepEqual(requests.map(request => request.slot), ["publishing", "reactions"]);
+  assert.deepEqual(app.accounts.publishing.oauth.scopes, ["chat:write"]);
+  assert.deepEqual(app.accounts.reactions.oauth.scopes, ["reactions:write"]);
   assert.equal(app.tools.update_message.approval, true);
   assert.equal(app.tools.add_reaction.approval, true);
 });
@@ -126,4 +129,12 @@ test("emits channel messages only for the configured conversation and human send
   assert.equal(emitted.length, 0);
   assert.equal((await deliver(message)).status, 204);
   assert.deepEqual(emitted, [["channel_message", { id: "E1", ...message }, { channel: "C1" }]]);
+});
+
+test("a posting-only connection identifies itself without reading conversations", async () => {
+  const { app, context, requests } = await fixture(import.meta.url, () =>
+    Response.json({ ok: true, team: "Demo", user: "Updates" }));
+  const result = await app.accounts.publishing.health({ account: context.account("publishing") });
+  assert.equal(result.displayName, "Demo · Updates");
+  assert.deepEqual(requests.map(request => request.url.pathname), ["/api/auth.test"]);
 });

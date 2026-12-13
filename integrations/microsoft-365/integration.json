@@ -2,7 +2,7 @@
   "id": "microsoft-365",
   "title": "Microsoft 365",
   "description": "Read and send Outlook email, schedule events and browse OneDrive files.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Use a Microsoft Entra web app registration. Connect microsoft for read access. Add microsoft_draft, microsoft_send or microsoft_calendar_write to the same account only as needed. Your tenant may require administrative consent.",
   "docs": [
     "https://learn.microsoft.com/en-us/graph/overview",

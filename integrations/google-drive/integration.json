@@ -2,7 +2,7 @@
   "id": "google-drive",
   "title": "Google Drive",
   "description": "Search personal and shared drives, export files and track changes.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "onboarding": "Use a Google OAuth web client with Drive API enabled. Connect google to read personal or shared drives. Add google_write to create folders and move or trash files.",
   "docs": [
     "https://developers.google.com/workspace/drive/api/reference/rest/v3",

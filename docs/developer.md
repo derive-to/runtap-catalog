@@ -6,7 +6,7 @@ catalog checkout.
 ```sh
 npm run create -- helpdesk-status ../helpdesk-status
 cd ../helpdesk-status
-npm install
+npm ci
 npm run check
 npm test
 npm run build
@@ -30,6 +30,11 @@ declare its HTTPS origin and account scope in `accounts`, then use
 requests that require no credentials. Check the broker response's status
 before reading its JSON. Use `readOnly: true` for reads and `approval: true`
 for writes that should pause for review.
+
+For an app with multiple destinations, narrow each tool to the network
+access it uses. A tool with `network: { accounts: ["helpdesk"] }` can only
+use the helpdesk account. A tool with `network: {}` can only work locally.
+The host checks these limits even when code tries to access another account.
 
 Extend the fixture test beside the app. Supply a fake response through the
 context's broker and assert the request's method, path, and body as well as the
@@ -102,7 +107,7 @@ npm run release -- --initial --id first --output dist/first-release
 ```
 
 Extract `dist/first-release/catalog-first.tar.gz` and serve the files at a
-public HTTPS origin. Open **Catalog → Custom catalog** in Runtap and load the
+public HTTPS origin. Open **Connections → Integrations → Add integration → Catalog sources** in Runtap and load the
 direct `index.json` URL without a query string. Review and install the app.
 Connect any required accounts in **Access**. Run the tool from **Tools** or
 grant it to an agent under **Connection**.

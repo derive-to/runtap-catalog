@@ -5,6 +5,14 @@ import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
+export async function openCatalog(page) {
+  const follow = name => page.getByRole("link", { name, exact: true }).click();
+  await follow("Connections");
+  await follow("Integrations");
+  await follow("Browse catalog");
+  await page.getByRole("button", { name: "Catalog sources", exact: true }).click();
+}
+
 export async function daemon(directory, provider) {
   const vault = join(directory, "vault");
   await writeFile(vault, randomBytes(32).toString("hex"), { mode: 0o600 });
