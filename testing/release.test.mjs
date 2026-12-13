@@ -111,6 +111,17 @@ test("rejects reserved app IDs and invalid tenant configurations", async t => {
   assert.equal((await publish(root, output, ["sample"]))[0].configuration.choices[0], "https://tenant.example");
 });
 
+test("catalog archive bytes are portable across Python versions, platforms and source metadata", async t => {
+  const temp = await mkdtemp(join(tmpdir(), "catalog-pack-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  await writeFile(join(temp, "index.json"), '{"version":1,"apps":[]}\n');
+  await writeFile(join(temp, "app.ts"), "export const value = 42;\n", {mode:0o700});
+  const archive = join(temp, "example.tar.gz");
+  execFileSync("python3", ["-I", join(import.meta.dirname, "../scripts/pack.py"), temp, archive, "index.json", "app.ts"]);
+  const hash = createHash("sha256").update(await readFile(archive)).digest("hex");
+  assert.equal(hash, "e08c862c5590bd90130e29d837a1f0abcc89768e743e93ce11e6dbf88608cdf2");
+});
+
 test("archives an independent feed per app and a complete feed for the release", async t => {
   const { root, temp, app } = await sampleCatalog(t);
   await app("alpha");

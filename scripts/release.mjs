@@ -1,27 +1,15 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
-import { chmod, copyFile, mkdir, mkdtemp, readFile, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs, promisify } from "node:util";
-import { createGzip } from "node:zlib";
 import { publish, readBaseline, writeJson } from "./build.mjs";
 
 const exec = promisify(execFile);
 
-async function pack(source, destination, entries, ownership) {
-  await mkdir(dirname(destination), { recursive: true });
-  for (const entry of entries) {
-    await chmod(join(source, entry), 0o644);
-    await utimes(join(source, entry), 0, 0);
-  }
-  const tarball = destination + ".tar";
-  await exec("tar", ["-cf", tarball, "--format", "ustar", ...ownership, "-C", source, ...entries.sort()],
-    { env: { ...process.env, COPYFILE_DISABLE: "1" } });
-  await pipeline(createReadStream(tarball), createGzip(), createWriteStream(destination, { flags: "wx" }));
-  await rm(tarball);
+function pack(source, destination, entries) {
+  return exec("python3", ["-I", join(import.meta.dirname, "pack.py"), source, destination, ...entries]);
 }
 
 export async function makeRelease(root, output, { id, baselines = [], initial = false }) {
@@ -34,15 +22,12 @@ export async function makeRelease(root, output, { id, baselines = [], initial = 
   try {
     const feed = join(working, "feed");
     const artifacts = join(working, "artifacts");
-    const { stdout } = await exec("tar", ["--version"]);
-    const ownership = stdout.includes("GNU tar") ? ["--owner=0", "--group=0", "--numeric-owner"]
-      : ["--uid", "0", "--gid", "0", "--uname", "", "--gname", ""];
     const apps = await publish(root, feed, [], { baselines });
     const manifest = "release-manifest.json";
     const published = await readBaseline(join(feed, manifest));
     const paths = apps.flatMap(app => app.files.map(file => file.source));
     const archives = [`catalog-${id}.tar.gz`];
-    await pack(feed, join(artifacts, archives[0]), ["index.json", manifest, ...paths], ownership);
+    await pack(feed, join(artifacts, archives[0]), ["index.json", manifest, ...paths]);
     for (const app of apps) {
       const standalone = join(working, "standalone", app.id);
       await mkdir(standalone, { recursive: true });
@@ -56,7 +41,7 @@ export async function makeRelease(root, output, { id, baselines = [], initial = 
         entries.push(file.source);
       }
       const archive = `apps/${app.id}/${app.release}.tar.gz`;
-      await pack(standalone, join(artifacts, archive), entries, ownership);
+      await pack(standalone, join(artifacts, archive), entries);
       archives.push(archive);
     }
     await copyFile(join(feed, manifest), join(artifacts, manifest));
