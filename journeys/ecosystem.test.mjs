@@ -216,15 +216,24 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
     });
 
     await t.test("GitHub → Linear → Slack transfers issue identifiers through approvals", async () => {
+      const name = "#Ops";
+      const first = await mcp(client, "slack.list_conversations", { name });
+      assert.deepEqual(first, { items: [], nextCursor: "next=" });
+      const last = await mcp(client, "slack.list_conversations", { name, cursor: first.nextCursor });
+      assert.deepEqual(last, { items: [{ id: "C123", name: "ops" }], nextCursor: null });
+      const channel = last.items[0].id;
       const result = await runProgram(client, page, provider, tools.slice(0, 3), `
         const issue = await tools.call("github.get_issue", {owner:"acme",repo:"app",number:5});
         const tracked = await tools.call("linear.create_issue", {teamId:"team-1",title:issue.title,description:"Source: " + issue.html_url});
-        const message = await tools.call("slack.post_message", {channel:"C123",text:tracked.identifier + " " + tracked.url});
+        const message = await tools.call("slack.post_message", {channel:${JSON.stringify(channel)},text:tracked.identifier + " " + tracked.url});
         return {source:issue.number, tracked:tracked.identifier, channel:message.channel};
       `, [
         ["linear.create_issue", { description: "github.com/acme/app/issues/5" }],
-        ["slack.post_message", { text: "ENG-5" }],
+        ["slack.post_message", { channel, text: "ENG-5" }],
       ]);
+      const sent = provider.writes.at(-1);
+      assert.equal(sent.channel, channel);
+      assert.equal(sent.text, "ENG-5 https://linear.app/acme/issue/ENG-5");
       assert.deepEqual(result, { source: 5, tracked: "ENG-5", channel: "C123" });
     });
 

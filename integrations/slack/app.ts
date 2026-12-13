@@ -106,16 +106,23 @@ export default defineApp({
     }),
   },
   skills: {
-    coordination: { description: "Find a conversation and follow up in Slack", tools: ["list_conversations", "get_conversation", "list_messages", "get_message_permalink", "post_message"], instructions: "Use the Slack conversation ID from list_conversations. Use the root message timestamp as threadTs to post a reply. Prefer explicit links and turn off previews when sharing incident and issue references." },
+    coordination: { description: "Find a conversation and follow up in Slack", tools: ["list_conversations", "get_conversation", "list_messages", "get_message_permalink", "post_message"], instructions: "Post to a known conversation ID directly. Otherwise use list_conversations with the channel name. Follow nextCursor to the end and ask if multiple IDs match. Use the root message timestamp as threadTs to post a reply. Prefer explicit links and turn off previews when sharing incident and issue references." },
   },
   tools: {
     list_conversations: {
       network: { accounts: ["slack"] },
-      readOnly: true, description: "Find visible Slack conversations and their IDs. Private channels require bot membership.",
-      input: object({ ...page, types: { type: "string", enum: ["public_channel", "private_channel", "im"] } }, []),
-      async run(ctx, { cursor, limit = 100, types = "public_channel" }) {
-        const result = await slack<{ channels: unknown[] }>(ctx.account("slack"), "conversations.list", { cursor, limit, types, exclude_archived: true });
-        return paged(result.channels, result);
+      readOnly: true, description: "Find Slack conversation IDs by exact channel name or list visible conversations. Follow nextCursor even on empty pages. Private channels require bot membership.",
+      input: object({
+        ...page, name: text("Exact channel name, e.g. #ops"),
+        types: { type: "string", enum: ["public_channel", "private_channel", "im"] },
+      }, []),
+      async run(ctx, { cursor, limit = 100, types = "public_channel", name }) {
+        const target = name?.trim().replace(/^#/, "").toLowerCase();
+        if (target === "") throw new ProviderError(400, "Provide a channel name or omit it to list conversations.");
+        const result = await slack<{ channels: { name?: string; name_normalized?: string }[] }>(
+          ctx.account("slack"), "conversations.list", { cursor, limit, types, exclude_archived: true });
+        const items = target ? result.channels.filter(c => (c.name_normalized ?? c.name)?.toLowerCase() === target) : result.channels;
+        return paged(items, result);
       },
     },
     get_conversation: {

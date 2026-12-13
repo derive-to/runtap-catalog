@@ -170,7 +170,15 @@ export async function providers(directory, catalog, extra = {}) {
           assert.ok(!grant.scope.includes("chat:write"));
           return { ok:false, error:"missing_scope", needed:"private-diagnostic" };
         }
-        if (path === "/api/conversations.list") return { ok: true, channels: [] };
+        if (path === "/api/conversations.list") {
+          assert.ok(grant.scope.includes("channels:read"));
+          assert.ok(!grant.scope.includes("chat:write"));
+          assert.ok(!url.searchParams.has("name"));
+          if (url.searchParams.get("cursor") === "next=") {
+            return { ok: true, channels: [{ id: "C123", name: "ops" }, { id: "C404", name: "devops" }] };
+          }
+          return { ok: true, channels: [{ id: "C111", name: "ops-alerts" }], response_metadata: { next_cursor: "next=" } };
+        }
         if (path === "/api/chat.postMessage" && method === "POST") {
           assert.equal(grant.scope, "chat:write");
           writes.push({ tool: "slack.post_message", ...body() });

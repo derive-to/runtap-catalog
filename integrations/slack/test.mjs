@@ -3,6 +3,25 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { fixture } from "../../testing/fixture.mjs";
 
+test("resolves exact channel names one page at a time without broadening the result", async () => {
+  const other = [{ id: "C1", name: "ops-alerts" }, { id: "D2" }];
+  const matches = [{ id: "C3", name: "Ops" }, { id: "C4", name_normalized: "ops" }];
+  const { call, requests } = await fixture(import.meta.url, () =>
+    Response.json(requests.at(-1).url.searchParams.has("cursor")
+      ? { ok: true, channels: [...other, ...matches] }
+      : { ok: true, channels: other, response_metadata: { next_cursor: " next= " } }));
+  const name = " #OpS ";
+  const first = await call("list_conversations", { name });
+  assert.deepEqual(first, { items: [], nextCursor: "next=" });
+  assert.deepEqual(await call("list_conversations", { name, cursor: first.nextCursor }), {
+    items: matches, nextCursor: null,
+  });
+  assert.deepEqual(await call("list_conversations", {}), { items: other, nextCursor: "next=" });
+  await assert.rejects(call("list_conversations", { name: " # " }), /channel name/);
+  assert.equal(requests.length, 3);
+  assert.ok(requests.every(request => !request.url.searchParams.has("name")));
+});
+
 test("handles paginated conversation history and provider rate limits", async () => {
   const { call, requests } = await fixture(import.meta.url, () => requests.length <= 1
     ? Response.json({ ok: true, messages: [{ ts: "1.01", text: "Update" }], response_metadata: { next_cursor: " next= " } })
