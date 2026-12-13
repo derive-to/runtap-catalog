@@ -111,9 +111,18 @@ async function memberMailbox(browser, admin, origin, provider, name, width) {
     await page.getByRole("button", { name: "Copy setup link" }).waitFor();
     const setup = page.getByRole("link", { name: "this setup link" });
     assert.match(await setup.locator("..").innerText(), /Draft and send mail/);
-    assert.equal(await setup.getAttribute("href"), origin + "/apps?app=gmail&view=access&purpose=google_compose");
+    const setupUrl = origin + "/apps?app=gmail&view=access&purpose=google_compose";
+    assert.equal(await setup.getAttribute("href"), setupUrl);
     assert.equal(await page.getByRole("button", { name: "Connect Gmail" }).count(), 0);
     await checkMemberView("gmail-member-private");
+    await page.evaluate(() => {
+      let copied;
+      navigator.clipboard.writeText = async text => { copied = text; };
+      navigator.clipboard.readText = async () => copied;
+    });
+    await click("Copy setup link");
+    await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), setupUrl);
     await purpose.selectOption({ label: "Read mail" });
     await click("Connect Gmail");
     await page.getByText("Your account is connected.", { exact: true }).waitFor();
@@ -261,12 +270,15 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
   assert.ok(process.env.RUNTAP_FIXTURE_BIN, "Set RUNTAP_FIXTURE_BIN to the platform's catalog fixture test executable");
   assert.ok(process.env.RUNTAP_RUNNER_ASSETS, "Set RUNTAP_RUNNER_ASSETS to the verified runner asset directory");
   const directory = await mkdtemp(join(tmpdir(), "runtap-catalog-journey-"));
-  const catalog = join(directory, "catalog");
+  const localCatalog = join(directory, "catalog");
+  const remoteCatalog = join(directory, "custom-feed");
   let provider, host, browser, client;
   try {
-    await publish(join(root, "integrations"), catalog, integrations.map(([id]) => id));
-    provider = await providers(directory, catalog);
-    host = await daemon(directory, provider, { localCatalog: catalog });
+    const source = join(root, "integrations");
+    await publish(source, localCatalog, ["gmail"]);
+    await publish(source, remoteCatalog, integrations.map(([id]) => id).filter(id => id !== "gmail"));
+    provider = await providers(directory, remoteCatalog);
+    host = await daemon(directory, provider, { localCatalog });
     const { origin } = host;
     browser = await chromium.launch({ executablePath: process.env.RUNTAP_BROWSER_EXECUTABLE });
     const page = await browser.newPage();

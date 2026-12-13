@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { appendFile, readdir, readFile } from "node:fs/promises";
 import { fixture } from "./fixture.mjs";
 
+const normalizeLabel = value => value.trim().toLowerCase().replace(/[_\s-]+/g, " ");
+
 const directory = new URL("../integrations/",import.meta.url);
 for (const entry of await readdir(directory,{withFileTypes:true})) {
   if (!entry.isDirectory()) continue;
@@ -41,9 +43,9 @@ for (const entry of await readdir(directory,{withFileTypes:true})) {
       if (slots.length > 1) {
         const { purpose } = account;
         assert.ok(purpose?.trim() && purpose.length <= 96, slot + " needs a short account purpose");
-        assert.doesNotMatch(purpose, /[\p{Cc}\p{Cf}]/u, slot);
-        const label = purpose.trim().toLowerCase().replace(/\s+/g, " ");
-        assert.notEqual(label, slot.replaceAll("_", " "), slot + " needs a task description");
+        assert.doesNotMatch(purpose, /[\p{Cc}\p{Cf}]/u, slot + " needs a plain-text purpose");
+        const label = normalizeLabel(purpose);
+        assert.notEqual(label, normalizeLabel(slot), slot + " needs a task description");
         assert.ok(!purposes.has(label), "Duplicate account purpose: " + purpose);
         purposes.add(label);
       }
