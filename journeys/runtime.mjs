@@ -13,13 +13,14 @@ export async function openCatalog(page) {
   await page.getByRole("button", { name: "Catalog sources", exact: true }).click();
 }
 
-export async function daemon(directory, provider) {
+export async function daemon(directory, provider, { localCatalog } = {}) {
   const vault = join(directory, "vault");
   await writeFile(vault, randomBytes(32).toString("hex"), { mode: 0o600 });
   const child = spawn(process.env.RUNTAP_FIXTURE_BIN,
     ["--ignored", "--nocapture", "--exact", "service::catalog_fixture::serve"], {
       env: {
         ...process.env, RUNTAP_FIXTURE_PORT: String(provider.port), RUNTAP_FIXTURE_CA: provider.ca,
+        ...(localCatalog && { RUNTAP_CATALOG_DIR: localCatalog }),
         RUNTAP_FIXTURE_HOSTS: provider.hosts.join(","), RUNTAP_VAULT_KEY_FILE: vault,
       },
       stdio: ["pipe", "pipe", "pipe"],

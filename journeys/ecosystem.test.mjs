@@ -9,7 +9,8 @@ import { chromium } from "playwright";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { publish } from "../scripts/build.mjs";
-import { feed, providers } from "./provider.mjs";
+import gmail from "../integrations/gmail/integration.json" with { type: "json" };
+import { feed as customFeed, providers } from "./provider.mjs";
 import { browserJson, cleanup, daemon, mcp, until } from "./runtime.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,11 +27,14 @@ const tools = [
 ];
 
 async function install(page, origin, id, label, throughUi) {
+  const feed = id === "gmail" ? "local" : customFeed;
   if (throughUi) {
     await page.goto(origin + "/catalog");
+    await page.getByRole("button", { name: "Install Gmail", exact: true }).waitFor();
     await page.getByRole("button", { name: "Catalog sources", exact: true }).click();
     await page.getByLabel("Custom catalog URL").fill(feed);
     await page.getByRole("button", { name: "Load catalog", exact: true }).click();
+    await page.getByText(feed, { exact: true }).waitFor();
     const inspect = page.waitForResponse(response =>
       new URL(response.url()).pathname === "/api/catalog/inspect" && response.request().method() === "POST",
       {timeout:30000});
@@ -81,11 +85,36 @@ async function memberMailbox(browser, admin, origin, provider, name, width) {
     await page.goto(origin + "/accounts");
     await page.getByRole("list", { name: "Installed integrations" }).getByRole("link", { name: /Gmail/i }).click();
     await page.getByRole("button", { name: "Connect Gmail", exact: true }).waitFor();
-    assert.doesNotMatch(await page.locator("body").innerText(), /oauth|client id|client secret|callback url|google web client|console|authentication method/i);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    if (process.env.RUNTAP_EVIDENCE) {
-      await page.screenshot({path:join(process.env.RUNTAP_EVIDENCE, "gmail-member-" + width + ".png"), animations:"disabled", fullPage:true});
+    const icon = page.locator(`#app-workspace svg[viewBox="0 0 ${gmail.icon.width} ${gmail.icon.height}"]`);
+    await icon.waitFor();
+    assert.deepEqual(await icon.locator("path").evaluateAll(paths => paths.map(path => ({
+      d: path.getAttribute("d"), fill: path.getAttribute("fill"),
+    }))), gmail.icon.paths);
+
+    const purpose = page.getByLabel("Account purpose", { exact: true });
+    assert.deepEqual(await purpose.locator("option").evaluateAll(options =>
+      options.map(option => [option.value, option.label])), [
+      ["google", "Read mail"],
+      ["google_compose", "Draft and send mail"],
+      ["google_organize", "Change message labels"],
+    ]);
+    assert.equal(await purpose.inputValue(), "google");
+    async function checkMemberView(filename) {
+      assert.doesNotMatch(await page.locator("body").innerText(), /oauth|client id|client secret|callback url|google web client|console|authentication method|set up for workspace/i);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      if (process.env.RUNTAP_EVIDENCE) {
+        await page.screenshot({ path: join(process.env.RUNTAP_EVIDENCE, filename + "-" + width + ".png"), animations: "disabled", fullPage: true });
+      }
     }
+    await checkMemberView("gmail-member");
+    await purpose.selectOption({ label: "Draft and send mail" });
+    await page.getByRole("button", { name: "Copy setup link" }).waitFor();
+    const setup = page.getByRole("link", { name: "this setup link" });
+    assert.match(await setup.locator("..").innerText(), /Draft and send mail/);
+    assert.equal(await setup.getAttribute("href"), origin + "/apps?app=gmail&view=access&purpose=google_compose");
+    assert.equal(await page.getByRole("button", { name: "Connect Gmail" }).count(), 0);
+    await checkMemberView("gmail-member-private");
+    await purpose.selectOption({ label: "Read mail" });
     await click("Connect Gmail");
     await page.getByText("Your account is connected.", { exact: true }).waitFor();
     await page.getByRole("link", { name: "Return to app access" }).click();
@@ -237,7 +266,7 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
   try {
     await publish(join(root, "integrations"), catalog, integrations.map(([id]) => id));
     provider = await providers(directory, catalog);
-    host = await daemon(directory, provider);
+    host = await daemon(directory, provider, { localCatalog: catalog });
     const { origin } = host;
     browser = await chromium.launch({ executablePath: process.env.RUNTAP_BROWSER_EXECUTABLE });
     const page = await browser.newPage();

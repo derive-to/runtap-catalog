@@ -1,9 +1,10 @@
 # Catalog journeys
 
-These journeys build a temporary catalog with the same publisher used for releases. The Runtap daemon loads and installs applications from that catalog over TLS. Chromium installs GitHub from the dashboard, completes the fixture OAuth callbacks, and reviews every sensitive action. The official MCP TypeScript client discovers and calls the installed tools. The scheduled report runs in Runtap's scheduler and passes the Sheets result to the Slack approval step.
+These journeys build a temporary catalog with the same publisher used for releases. The Runtap daemon installs Gmail from a local catalog and the other integrations from a custom HTTPS feed. Chromium installs GitHub from the dashboard, completes the fixture OAuth callbacks, and reviews every sensitive action. The official MCP TypeScript client discovers and calls the installed tools. The scheduled report runs in Runtap's scheduler and passes the Sheets result to the Slack approval step.
 
 | Journey | Verified outcome |
 | --- | --- |
+| Workspace sign-in | Two members see the Gmail logo and task names on mobile and desktop. They can request setup for private draft access and connect their own inboxes without entering provider settings. |
 | GitHub Actions triage | MCP reads a pull request's commit, finds the corresponding Actions run and reports the failed job URL and step. |
 | GitHub → Linear → Slack | The Linear issue links to the original GitHub issue. Slack receives the resulting Linear identifier after approval. |
 | Calendar → Gmail → Notion | Calendar provides the meeting details. Gmail creates and sends a reviewed draft. Notion records the sent message ID. |
