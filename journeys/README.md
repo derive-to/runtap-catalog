@@ -5,6 +5,7 @@ These journeys build a temporary catalog with the same publisher used for releas
 | Journey | Verified outcome |
 | --- | --- |
 | Workspace sign-in | Two members see the Gmail logo and task names on mobile and desktop. They can request setup for private draft access and connect their own inboxes without entering provider settings. |
+| GitHub → Gmail and Slack | The same read-only MCP program finds each member’s private GitHub issue and matching mail thread, then resolves the team’s shared Slack channel. The public GitHub lookup sends no credentials. |
 | GitHub Actions triage | MCP reads a pull request's commit, finds the corresponding Actions run and reports the failed job URL and step. |
 | GitHub → Linear → Slack | The Linear issue links to the original GitHub issue. Slack receives the resulting Linear identifier after approval. |
 | Calendar → Gmail → Notion | Calendar provides the meeting details. Gmail creates and sends a reviewed draft. Notion records the sent message ID. |

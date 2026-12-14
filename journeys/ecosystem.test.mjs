@@ -67,8 +67,8 @@ function mockConsent(page, provider, user) {
   });
 }
 
-async function memberMailbox(browser, admin, origin, provider, name, width) {
-  await admin.goto(origin + "/connection?view=members");
+async function memberWorkspace(browser, admin, origin, provider, name, width) {
+  await admin.goto(origin + "/workspace");
   await admin.getByLabel("Name", { exact: true }).fill(name);
   await admin.getByRole("button", { name: "Create invitation" }).click();
   const link = await admin.locator("#invite-link").filter({ hasText: /^http:/ }).innerText();
@@ -136,13 +136,17 @@ async function memberMailbox(browser, admin, origin, provider, name, width) {
     assert.equal(accounts[0].grants.length, 1);
     const compose = await browserJson(page, origin, "/api/apps/gmail/accounts/google_compose/authorize");
     assert.deepEqual(compose.clients, []);
-    return accounts[0].id;
+    for (const app of ["github", "slack"]) {
+      await browserJson(admin, origin, "/api/apps/" + app + "/members/" + subject, "PUT", { role: "user" });
+    }
+    await connectToken(page, origin, "github", "https://api.github.com", "fixture-github-" + name);
+    return { mailbox: accounts[0].id, assignment: await readAssignment(page, origin, provider) };
   } finally { await page.close(); }
 }
 
-async function connectToken(page, origin, id, apiOrigin) {
+async function connectToken(page, origin, id, apiOrigin, token = "fixture-" + id) {
   const account = await browserJson(page, origin, "/api/accounts", "POST", {
-    label: id + " fixture", origin: apiOrigin, token: "fixture-" + id,
+    label: id + " fixture", origin: apiOrigin, token,
   });
   const app = "/api/apps/" + id + "/accounts/" + id;
   await browserJson(page, origin, app, "PUT", { account: account.id });
@@ -231,6 +235,44 @@ async function connectOAuth(page, origin, app, slot, species, label, accountId) 
   return account;
 }
 
+async function connectAgent(page, origin, names, permissions) {
+  const token = await browserJson(page, origin, "/api/mcp/http-tokens", "POST", {
+    tools: names.map(tool => { const [app, name] = tool.split("."); return { app, tool: name }; }),
+    permissions,
+  });
+  const client = new Client({ name: "runtap-catalog-journeys", version: "1.0.0" });
+  await client.connect(new StreamableHTTPClientTransport(new URL(origin + "/mcp"), {
+    requestInit: { headers: { authorization: "Bearer " + token.token } },
+  }));
+  return client;
+}
+
+async function readAssignment(page, origin, provider) {
+  const names = [
+    "github.get_public_repository", "github.list_repositories", "github.search_issues",
+    "gmail.search_messages", "slack.list_conversations",
+  ];
+  const client = await connectAgent(page, origin, names);
+  try {
+    await assert.rejects(mcp(client, "github.list_repositories", { account: "another" }),
+      error => error.data?.reason === "invalid_input");
+    return await runProgram(client, page, provider, names, `
+      const rust = await tools.call("github.get_public_repository", { owner: "rust-lang", repo: "rust" });
+      const repos = await tools.call("github.list_repositories", {});
+      const repo = repos.data.find(repo => repo.private);
+      const q = "repo:" + repo.full_name + " is:issue is:open assignee:@me";
+      const issue = (await tools.call("github.search_issues", { q })).data.items[0];
+      const mail = await tools.call("gmail.search_messages", { query: 'subject:"' + issue.title + '"' });
+      const name = issue.labels[0].name;
+      let channels = await tools.call("slack.list_conversations", { name });
+      while (!channels.items.length && channels.nextCursor) {
+        channels = await tools.call("slack.list_conversations", { name, cursor: channels.nextCursor });
+      }
+      return { issue: issue.html_url, thread: mail.messages[0].threadId, channel: channels.items[0].id, stars: rust.stars };
+    `, []);
+  } finally { await client.close(); }
+}
+
 async function runProgram(client, page, provider, names, code, approvals) {
   const count = tool => provider.writes.filter(write => write.tool === tool).length;
   const expected = new Map(approvals.map(([tool]) => [tool, count(tool)]));
@@ -302,10 +344,17 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
     assert.equal(accounts.filter(account => account.label === google.label).length, 1);
     assert.equal(accounts.find(account => account.id === google.id).grants.length, 4);
     t.diagnostic("One provider registration, four Google grants, one personal account across Gmail, Calendar and Sheets.");
-    await t.test("two workspace members connect Gmail and see only their own mailbox without provider setup", async () => {
-      const first = await memberMailbox(browser, page, origin, provider, "marin", 390);
-      const second = await memberMailbox(browser, page, origin, provider, "drew", 1366);
-      assert.equal(new Set([first, second, google.id]).size, 3);
+    await t.test("two members connect Gmail without provider setup and read their own GitHub issues and mail alongside shared Slack", async () => {
+      const first = await memberWorkspace(browser, page, origin, provider, "marin", 390);
+      const second = await memberWorkspace(browser, page, origin, provider, "drew", 1366);
+      assert.equal(new Set([first.mailbox, second.mailbox, google.id]).size, 3);
+      assert.deepEqual(first.assignment, {
+        issue: "https://github.com/acme/billing/issues/31", thread: "thread-marin", channel: "C123", stars: 77,
+      });
+      assert.deepEqual(second.assignment, {
+        issue: "https://github.com/acme/maps/issues/64", thread: "thread-drew", channel: "C123", stars: 77,
+      });
+      assert.deepEqual(provider.writes, []);
     });
     await connectOAuth(page, origin, "notion", "notion", "notion", "Notion fixture");
 
@@ -313,14 +362,7 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
     const microsoftSend = await connectOAuth(page, origin, "microsoft-365", "microsoft_send", "microsoft", microsoft.label, microsoft.id);
     assert.equal(microsoftSend.grants.length, 2);
 
-    const token = await browserJson(page, origin, "/api/mcp/http-tokens", "POST", {
-      tools: tools.map(tool => { const [app, name] = tool.split("."); return { app, tool: name }; }),
-      permissions: { schedule: true, read: true, subscribe: false },
-    });
-    client = new Client({ name: "runtap-catalog-journeys", version: "1.0.0" });
-    await client.connect(new StreamableHTTPClientTransport(new URL(origin + "/mcp"), {
-      requestInit: { headers: { authorization: "Bearer " + token.token } },
-    }));
+    client = await connectAgent(page, origin, tools, { schedule: true, read: true, subscribe: false });
     const listed = await client.listTools();
     for (const name of tools) assert.ok(listed.tools.some(tool => tool.name === name), "Published MCP tool " + name);
 

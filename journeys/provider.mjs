@@ -14,6 +14,10 @@ const defaultHosts = [
   "api.linear.app", "slack.com", "sentry.io", "login.microsoftonline.com", "graph.microsoft.com",
 ];
 const pullRequestHead = "0123456789abcdef0123456789abcdef01234567";
+const assignments = {
+  marin: { repo: "acme/billing", number: 31, title: "Repair invoice export" },
+  drew: { repo: "acme/maps", number: 64, title: "Restore missing annotations" },
+};
 
 async function certificate(directory, hosts) {
   const ca = join(directory, "ca.pem");
@@ -117,7 +121,21 @@ export async function providers(directory, catalog, extra = {}) {
         assert.equal(grant?.species, "google");
         assert.equal(path, "/v1/userinfo");
         return { sub: grant.user + "-google-identity" };
-      case "api.github.com":
+      case "api.github.com": {
+        if (path === "/repos/rust-lang/rust" && method === "GET") {
+          assert.equal(headers.authorization, undefined);
+          return { full_name: "rust-lang/rust", stargazers_count: 77, open_issues_count: 15 };
+        }
+        const member = Object.keys(assignments).find(name => authorization === "fixture-github-" + name);
+        if (member) {
+          const { repo, number, title } = assignments[member];
+          assert.equal(method, "GET");
+          if (path === "/user") return { login: member };
+          if (path === "/user/repos") return [{ full_name: repo, private: true }];
+          assert.equal(path, "/search/issues");
+          assert.equal(url.searchParams.get("q"), "repo:" + repo + " is:issue is:open assignee:@me");
+          return { items: [{ number, title, labels: [{ name: "ops" }], html_url: `https://github.com/${repo}/issues/${number}` }] };
+        }
         assert.equal(authorization, "fixture-github");
         if (path === "/user") return { login: "sam" };
         if (path === "/repos/acme/app/pulls/12" && method === "GET") {
@@ -141,6 +159,7 @@ export async function providers(directory, catalog, extra = {}) {
           return { number: 6, title: body().title, html_url: "https://github.com/acme/app/issues/6" };
         }
         break;
+      }
       case "api.linear.app":
         assert.equal(grant?.species, "linear");
         assert.equal(path, "/graphql");
@@ -174,6 +193,7 @@ export async function providers(directory, catalog, extra = {}) {
           return { ok:false, error:"missing_scope", needed:"private-diagnostic" };
         }
         if (path === "/api/conversations.list") {
+          assert.equal(grant.user, "team");
           assert.ok(grant.scope.includes("channels:read"));
           assert.ok(!grant.scope.includes("chat:write"));
           assert.ok(!url.searchParams.has("name"));
@@ -210,6 +230,11 @@ export async function providers(directory, catalog, extra = {}) {
         if (path === "/gmail/v1/users/me/profile") {
           assert.deepEqual(serviceScope, ["https://www.googleapis.com/auth/gmail.readonly"]);
           return { emailAddress: grant.user + "@example.com", historyId: "mailbox-history" };
+        }
+        if (path === "/gmail/v1/users/me/messages" && method === "GET") {
+          assert.deepEqual(serviceScope, ["https://www.googleapis.com/auth/gmail.readonly"]);
+          assert.equal(url.searchParams.get("q"), `subject:"${assignments[grant.user].title}"`);
+          return { messages: [{ id: "message-" + grant.user, threadId: "thread-" + grant.user }] };
         }
         assert.deepEqual(serviceScope, ["https://www.googleapis.com/auth/gmail.compose"]);
         if (path === "/gmail/v1/users/me/drafts" && method === "POST") {
