@@ -191,8 +191,9 @@ const entry = await tools.ledger.record({message:repository.fullName});
       const schedule = await call("__runtap.schedule", request);
       const { id } = schedule.run;
       assert.equal(schedule.run.state, "awaiting_approval");
-      assert.equal(schedule.approval_page, `/apps?app=ledger&run=${id}`);
+      assert.equal(schedule.approval_url, `${origin}/apps?app=ledger&view=runs&run=${id}`);
       const waiting = await call("__runtap.run", { id });
+      assert.equal(waiting.approval_url, schedule.approval_url);
       assert.equal(waiting.run.state, "awaiting_approval");
       assert.equal(waiting.result, null);
       await assert.rejects(anotherRunGrant.callTool({ name: "__runtap.run", arguments: { id } }), /Run unavailable for this grant/);
@@ -218,6 +219,7 @@ const entry = await tools.ledger.record({message:repository.fullName});
         await delay(250);
       }
       assert.equal(result.run.state, "completed");
+      assert.ok(!Object.hasOwn(result, "approval_url"));
       assert.equal(result.result.saved, request.arguments.message);
       assert.ok((await call("ledger.list", {})).notes.some(entry => entry.id === result.result.id));
       console.log("PASS explicit run grants, exact-grant privacy, browser-authenticated approval, and scheduled result retrieval through the official MCP SDK");
