@@ -1,4 +1,4 @@
-import { defineApp, ProviderError, webhook, type Broker } from "@runtap/sdk";
+import { defineApp, ProviderError, webhook, type AllowedRequest, type Broker } from "@runtap/sdk";
 import { json, request, query } from "../../lib/http.ts";
 import { integer, object, text } from "../../lib/schema.ts";
 
@@ -46,9 +46,11 @@ const event = object({
   user: text("Sender ID", 32),
 }, ["id", "type", "channel"]);
 
-function bot(purpose: string, scopes: readonly string[]) {
+function bot(purpose: string, scopes: readonly string[], allowedRequests: readonly AllowedRequest[]) {
   return {
     origin, scope: "app", purpose,
+    healthPath: "/api/auth.test",
+    allowedRequests,
     oauth: {
       authorizationEndpoint: origin + "/oauth/v2/authorize",
       clientAuthentication: "client_secret_basic",
@@ -56,6 +58,8 @@ function bot(purpose: string, scopes: readonly string[]) {
       scopeSeparator: ",",
       tokenType: "bot",
       tokenIdentityField: "/team/id",
+      tokenWorkspaceField: "/team/name",
+      requireHttpsCallback: true,
       scopes,
     },
     async health({ account }: { account: Broker }) {
@@ -70,9 +74,21 @@ export default defineApp({
   accounts: {
     slack: bot("Read conversations", [
       "channels:read", "channels:history", "groups:read", "groups:history", "im:read", "im:history", "users:read",
+    ], [
+      { method: "GET", path: "/api/conversations.list" },
+      { method: "GET", path: "/api/conversations.info" },
+      { method: "GET", path: "/api/conversations.history" },
+      { method: "GET", path: "/api/conversations.replies" },
+      { method: "GET", path: "/api/users.info" },
+      { method: "GET", path: "/api/chat.getPermalink" },
     ]),
-    publishing: bot("Post and edit messages", ["chat:write"]),
-    reactions: bot("Add reactions", ["reactions:write"]),
+    publishing: bot("Post and edit messages", ["chat:write"], [
+      { method: "POST", path: "/api/chat.postMessage", requireApproval: true, contentType: "application/json" },
+      { method: "POST", path: "/api/chat.update", requireApproval: true, contentType: "application/json" },
+    ]),
+    reactions: bot("Add reactions", ["reactions:write"], [
+      { method: "POST", path: "/api/reactions.add", requireApproval: true, contentType: "application/json" },
+    ]),
   },
   events: {
     channel_message: { description: "A signed Slack message event from a configured conversation", payload: event, filters: { channel } },
