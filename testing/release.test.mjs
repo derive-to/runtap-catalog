@@ -36,14 +36,21 @@ test("a standalone app release contains its helpers and has a stable content add
   assert.deepEqual(JSON.parse(await readFile(join(output,"index.json"))).apps,next);
 });
 
-async function sampleCatalog(t) {
+const readListing = { capabilities: ["read"], without_account: ["read"] };
+const readSource = `import { defineApp } from "@runtap/sdk";
+  import { example } from "../../shared.ts";
+  export default defineApp({ tools: {
+    read: { readOnly: true, input: { type: "object" }, run: () => example },
+  } });`;
+
+async function sampleCatalog(t, listing = {}) {
   const temp = await mkdtemp(join(tmpdir(), "catalog-release-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const root = join(temp, "integrations");
   const metadata = { title: "Test", description: "Test source", version: "1.0.0", onboarding: "Use the tool.", docs: ["https://example.com/docs"] };
   await writeFile(join(temp, "shared.ts"), "export const example = 7;");
-  const meta = (id, changes) => writeFile(join(root, id, "integration.json"), JSON.stringify({ ...metadata, id, ...changes }));
-  const app = async (id, changes = {}, source = 'export { example as default } from "../../shared.ts";') => {
+  const meta = (id, changes) => writeFile(join(root, id, "integration.json"), JSON.stringify({ ...metadata, id, ...listing, ...changes }));
+  const app = async (id, changes = {}, source = readSource) => {
     await mkdir(join(root, id), { recursive: true });
     await meta(id, changes);
     await writeFile(join(root, id, "app.ts"), source);
@@ -73,17 +80,22 @@ test("compares explicit baselines and rejects shared-bundle, metadata and versio
 });
 
 test("merges selected updates and preserves release history for removed app IDs", async t => {
-  const { root, temp, meta, app } = await sampleCatalog(t);
+  const { root, temp, meta, app } = await sampleCatalog(t, readListing);
   await app("alpha");
   await app("bravo");
   const previous = join(temp, "previous");
   const prior = await publish(root, previous);
-  await meta("alpha", { version: "1.0.1" });
   const next = join(temp, "next");
   const previousManifest = join(previous, "release-manifest.json");
-  const merged = await publish(root, next, ["alpha"], {
+  const merge = () => publish(root, next, ["alpha"], {
     baselines: [previousManifest], mergeFrom: join(previous, "index.json"),
   });
+  await meta("alpha", { version: "1.0.1", capabilities: ["read", "removed"] });
+  await assert.rejects(merge, /capabilities.*removed/);
+  await assert.rejects(readFile(join(next, "index.json")), { code: "ENOENT" });
+  await assert.rejects(readFile(join(next, "release-manifest.json")), { code: "ENOENT" });
+  await meta("alpha", { version: "1.0.1" });
+  const merged = await merge();
   assert.equal(merged[0].release, "1.0.1");
   assert.deepEqual(merged[1], prior[1]);
   assert.deepEqual(await readFile(join(next, prior[1].files[0].source)),
@@ -91,7 +103,7 @@ test("merges selected updates and preserves release history for removed app IDs"
   await rm(join(root, "bravo"), { recursive: true });
   const removed = join(temp, "removed");
   assert.deepEqual((await publish(root, removed, [], { baselines: [previousManifest] })).map(app => app.id), ["alpha"]);
-  await app("bravo", {}, "export default 9;");
+  await app("bravo", {}, readSource.replace("=> example", "=> example + 1"));
   await assert.rejects(publish(root, next, [], { baselines: [join(removed, "release-manifest.json")] }),
     /bravo must bump its version above 1.0.0/);
 });
@@ -111,6 +123,36 @@ test("rejects reserved app IDs and invalid tenant configurations", async t => {
   assert.equal((await publish(root, output, ["sample"]))[0].configuration.choices[0], "https://tenant.example");
 });
 
+test("curation belongs to the catalog and leaves installed releases unchanged", async t => {
+  const { root, temp, app } = await sampleCatalog(t, readListing);
+  await app("alpha");
+  await app("bravo");
+  const output = join(temp, "site");
+  const baselines = [join(output, "release-manifest.json")];
+  const [alpha, bravo] = await publish(root, output);
+  const index = async () => JSON.parse(await readFile(join(output, "index.json"), "utf8"));
+  assert.equal((await index()).version, 1);
+  const write = categories => writeFile(join(root, "catalog.json"), JSON.stringify({ featured: ["bravo"], categories }));
+  const categories = { alpha: "Team chat", bravo: "Spreadsheets" };
+  await write(categories);
+  assert.deepEqual(await publish(root, output, [], { baselines }), [bravo, alpha]);
+  assert.equal((await index()).version, 2);
+  assert.deepEqual((await index()).categories, categories);
+  const merged = join(temp, "merged");
+  assert.deepEqual(await publish(root, merged, ["alpha"], { baselines, mergeFrom: join(output, "index.json") }), [bravo, alpha]);
+  assert.deepEqual(JSON.parse(await readFile(join(merged, "index.json"), "utf8")), await index());
+  for (const labels of [{}, "bad", { alpha: "  " }, { missing: "Chat" }]) {
+    const invalid = join(temp, "invalid.json");
+    await writeFile(invalid, JSON.stringify({ ...await index(), categories: labels }));
+    await assert.rejects(publish(root, merged, ["alpha"], { baselines, mergeFrom: invalid }), /Invalid previous feed/);
+  }
+  await publish(root, output, ["bravo"]);
+  assert.deepEqual((await index()).categories, { bravo: "Spreadsheets" });
+  await write({ bravo: "Two\nlines" });
+  await assert.rejects(publish(root, output), /category/);
+  assert.deepEqual((await index()).categories, { bravo: "Spreadsheets" });
+});
+
 test("catalog archive bytes are portable across Python versions, platforms and source metadata", async t => {
   const temp = await mkdtemp(join(tmpdir(), "catalog-pack-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
@@ -122,8 +164,84 @@ test("catalog archive bytes are portable across Python versions, platforms and s
   assert.equal(hash, "e08c862c5590bd90130e29d837a1f0abcc89768e743e93ce11e6dbf88608cdf2");
 });
 
-test("archives an independent feed per app and a complete feed for the release", async t => {
+for (const [field, tool, helper = ""] of [
+  ["readOnly", "Object.assign({}, read, { readOnly: false })"],
+  ["accounts", '{ ...read, network: Object.assign({}, { accounts: [] }, { accounts: ["api"] }) }'],
+  ["read.readOnly", "make(false)", "function make(flag = true) { return { ...read, readOnly: flag }; }"],
+  ["read.network.accounts", 'make(["api"])',
+    "function make(slots: string[] = []) { return { ...read, network: { accounts: slots } }; }"],
+]) {
+  test("rejects ambiguous " + field + " overrides in an account-free listing", async t => {
+    const { root, temp, app } = await sampleCatalog(t, readListing);
+    await app("sample", {}, `import { defineApp } from "@runtap/sdk";
+      const read = { readOnly: true, network: {}, input: { type: "object" }, run: () => 7 } as const;
+      ${helper}
+      export default defineApp({
+        accounts: { api: { scope: "personal", origin: "https://api.example.com" } },
+        tools: { read: ${tool} },
+      });`);
+    await assert.rejects(makeRelease(root, join(temp, "release"), { id: "first", initial: true }),
+      new RegExp("cannot determine " + RegExp.escape(field)));
+  });
+}
+
+test("publishes SDK-generated tools without inferring an account-free read", async t => {
   const { root, temp, app } = await sampleCatalog(t);
+  await app("sample", { capabilities: ["status"] }, `import {defineApp,openApiTool} from "@runtap/sdk";
+    const origin = "https://api.example.com";
+    const spec = {openapi: "3.1.1", paths: {"/status": {get: {summary: "Get status"}}}};
+    export default defineApp({
+      publicOrigins: [origin],
+      tools: { status: openApiTool(spec, {origin, path:"/status", method:"get"}) }
+    });`);
+  await makeRelease(root, join(temp, "release"), { id: "generated", initial: true });
+});
+
+test("checks previously released listings before carrying their bytes into a merge", async t => {
+  const { root, temp, app } = await sampleCatalog(t, readListing);
+  await app("alpha");
+  await app("bravo", { capabilities: ["read", "removed"] });
+  const previous = join(temp, "previous");
+  await publish(root, previous);
+  await rm(join(root, "bravo"), { recursive: true });
+  const next = join(temp, "next");
+  await assert.rejects(publish(root, next, ["alpha"], {
+    baselines: [join(previous, "release-manifest.json")],
+    mergeFrom: join(previous, "index.json"),
+  }), /bravo.*capabilities.*removed/);
+  await assert.rejects(readFile(join(next, "index.json")), { code: "ENOENT" });
+});
+
+test("requires complete declarations in release and merge paths", async t => {
+  const { root, temp, app } = await sampleCatalog(t, readListing);
+  const previous = join(temp, "previous");
+  await app("sample");
+  await publish(root, previous);
+  const options = { baselines: [join(previous, "release-manifest.json")], mergeFrom: join(previous, "index.json") };
+  const output = join(temp, "next");
+  for (const [field, helper, value] of [
+    ["tools", "function make(extra = {}) { return { read, ...extra }; }", "tools: make({write: read})"],
+    ["read", "function make(extra = {}) { return { ...read, ...extra }; }", "tools: { read: make({readOnly: false}) }"],
+    ["tools", "", 'tools: { read, ...["more"].reduce((acc, name) => ({...acc, [name]: read}), {}) }'],
+    ["tools", "", 'tools: { read, [Number("12")]: read }'],
+    ["accounts", "", 'accounts: {...["api"].reduce((acc, name) => ({...acc, [name]: api}), {})}, tools: { read }'],
+    ["network", "function prepare(network = {}) { return { ...read, network }; }",
+      'accounts: { api }, tools: { read: prepare({ accounts: ["api"] }) }'],
+  ]) {
+    await app("sample", { version: "1.0.1" }, `import {defineApp} from "@runtap/sdk";
+      const read = {readOnly: true, input: {type:"object"}, run: () => 7};
+      const api = {scope:"personal",origin:"https://api.example.com"};
+      ${helper}
+      export default defineApp({${value}});`);
+    const problem = new RegExp("cannot determine .*" + field);
+    await assert.rejects(makeRelease(root, output, { id: "test", initial: true }), problem, value);
+    await assert.rejects(publish(root, output, ["sample"], options), problem, value);
+    await assert.rejects(readFile(join(output, "index.json")), { code: "ENOENT" });
+  }
+});
+
+test("archives an independent feed per app and a complete feed for the release", async t => {
+  const { root, temp, app } = await sampleCatalog(t, readListing);
   await app("alpha");
   await app("bravo");
   const output = join(temp, "release");
@@ -161,7 +279,7 @@ test("uses a single release manifest format", async t => {
 });
 
 test("rejects a partial merge that would leave a carried app older than its release history", async t => {
-  const { root, temp, meta, app } = await sampleCatalog(t);
+  const { root, temp, meta, app } = await sampleCatalog(t, readListing);
   await app("alpha");
   await app("bravo");
   const original = join(temp, "original");

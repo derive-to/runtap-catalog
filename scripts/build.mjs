@@ -62,9 +62,17 @@ function validateDiscovery({ id, icon, capabilities, without_account }) {
   }
 }
 
+function validCategories(categories) {
+  return categories && typeof categories === "object" && !Array.isArray(categories)
+    && Object.entries(categories).every(([id, name]) => idPattern.test(id) && displayText(name, 64));
+}
+
 async function previousFeed(path, replacementIds, baselines, history) {
   const index = JSON.parse(await readFile(path, "utf8"));
-  if (index.version !== 1 || !Array.isArray(index.apps)) throw new Error("Invalid previous feed index.");
+  const { categories = {} } = index;
+  if (!Array.isArray(index.apps) || !validCategories(categories)
+    || index.version !== (Object.keys(categories).length ? 2 : 1)
+    || Object.keys(categories).some(id => !index.apps.some(app => app.id === id))) throw new Error("Invalid previous feed index.");
   const catalog = [];
   for (const app of index.apps) {
     if (!baselines.some(entries => entries.some(entry => isDeepStrictEqual(entry.app, app)))) {
@@ -150,7 +158,27 @@ async function writeAsset(path, data) {
   }
 }
 
-export async function publish(root, output, selected = [], { baselines = [], mergeFrom } = {}) {
+async function catalogIndex(root, apps) {
+  const index = { version: 1, apps };
+  const source = await readFile(resolve(root, "catalog.json"), "utf8").catch(error => {
+    if (error.code !== "ENOENT") throw error;
+  });
+  if (source === undefined) return index;
+  const { featured = [], categories = {} } = JSON.parse(source);
+  if (!Array.isArray(featured) || featured.some(id => typeof id !== "string" || !idPattern.test(id))
+    || featured.length !== new Set(featured).size) throw new Error("Invalid featured integrations.");
+  if (!validCategories(categories)) throw new Error("Invalid catalog category.");
+  const rank = new Map(featured.map((id, i) => [id, i]));
+  apps.sort((a, b) => (rank.get(a.id) ?? featured.length) - (rank.get(b.id) ?? featured.length));
+  const tags = apps.filter(app => Object.hasOwn(categories, app.id));
+  if (tags.length) {
+    index.version = 2;
+    index.categories = Object.fromEntries(tags.map(app => [app.id, categories[app.id]]));
+  }
+  return index;
+}
+
+export async function publish(root, output, selected = [], { baselines = [], mergeFrom, release = false } = {}) {
   const ids = selected.length ? selected : (await readdir(root,{withFileTypes:true})).filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
   if (!ids.length || ids.length > 512 || new Set(ids).size !== ids.length) {
     throw new Error("Provide between 1 and 512 distinct integrations.");
@@ -209,14 +237,16 @@ export async function publish(root, output, selected = [], { baselines = [], mer
   const apps = [...releases, ...unchanged].map(({ app }) => app).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   if (apps.length > 512 || new Set(apps.map(app => app.id)).size !== apps.length) throw new Error("Invalid merged feed app count.");
   apps.forEach(validateDiscovery);
-  const featured = ["github", "slack", "gmail", "linear", "notion", "google-calendar"];
-  const rank = app => featured.includes(app.id) ? featured.indexOf(app.id) : featured.length;
-  apps.sort((a, b) => rank(a) - rank(b));
-  const index = { version: 1, apps };
+  const files = [...assets, ...unchanged];
+  if (release || mergeFrom) {
+    const { checkListings } = await import("./listings.mjs");
+    checkListings(apps, files);
+  }
+  const index = await catalogIndex(root, apps);
   if (Buffer.byteLength(JSON.stringify(index, null, 2) + "\n") > 512 * 1024) throw new Error("Catalog index exceeds 512 KiB");
   for (const entry of releases) history.set(entry.app.id, entry);
   const knownReleases = [...history.values()].sort((a, b) => a.app.id < b.app.id ? -1 : a.app.id > b.app.id ? 1 : 0);
-  for (const { source, data } of [...assets, ...unchanged]) await writeAsset(resolve(output, source), data);
+  for (const { source, data } of files) await writeAsset(resolve(output, source), data);
   await writeJson(resolve(output, "release-manifest.json"), { version: 1, releases: knownReleases });
   await writeJson(resolve(output, "index.json"), index);
   return apps;

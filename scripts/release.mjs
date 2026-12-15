@@ -22,7 +22,7 @@ export async function makeRelease(root, output, { id, baselines = [], initial = 
   try {
     const feed = join(working, "feed");
     const artifacts = join(working, "artifacts");
-    const apps = await publish(root, feed, [], { baselines });
+    const apps = await publish(root, feed, [], { baselines, release: true });
     const manifest = "release-manifest.json";
     const published = await readBaseline(join(feed, manifest));
     const paths = apps.flatMap(app => app.files.map(file => file.source));

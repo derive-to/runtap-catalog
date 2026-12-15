@@ -95,16 +95,28 @@ assert.deepEqual(await result.default.tools.summarize_incidents.run(context, {})
 assert.equal(requests, 1);
 ```
 
-Run `npm run check` and `npm test`.
+Remove `summarize_incidents` from `without_account` in `integration.json` now
+that it needs the helpdesk account. Run `npm run check` and `npm test`.
 
 ## Publish and install
 
-Set the version, description, and setup instructions in `integration.json`.
-Run `npm run check` and `npm test`. Prepare a first release.
+Set the version, description, setup instructions, and [tool lists](#help-people-find-your-integration)
+in `integration.json`. Run `npm run check` and `npm test`. Prepare a first release.
 
 ```sh
 npm run release -- --initial --id first --output dist/first-release
 ```
+
+Both `npm run release` and [`--merge-from`](releasing.md#update-one-integration)
+check all outgoing bundles, including unchanged files, without running your app.
+If an older bundle has an incorrect listing, include that integration in the
+update with a corrected listing and a new release version.
+If a list differs, update the field named in the error and try again.
+If the publisher cannot determine the declarations, use literal tool names,
+`readOnly` flags, and account lists. For example, replace a computed key like
+`[name]: read` with `get_status: read`. To override a flag, write
+`{ ...tool, readOnly: false }`. The publisher cannot reliably infer overrides
+from `Object.assign` or function parameters, or detect changes made at runtime.
 
 Extract `dist/first-release/catalog-first.tar.gz` and serve the files at a
 public HTTPS origin. In Runtap, open **Connections → Integrations** and choose
@@ -129,9 +141,10 @@ added permissions before activating it.
 
 ## Verify the publishing path
 
-Run this test in the catalog checkout. It creates a separate project, installs
-its pinned direct dependencies from the local npm cache, and verifies a build,
-first archive, and versioned update. The [fixture daemon](../journeys/README.md)
+Run these tests in the catalog checkout. They create separate projects, install
+their pinned dependencies from the local npm cache, and check a build,
+first archive, versioned update, and rejection of stale tool lists.
+The [fixture daemon](../journeys/README.md)
 also verifies installation, an MCP call, a reviewed permission change, and removal.
 
 ```sh
@@ -211,19 +224,21 @@ integration metadata for maintainers. The installer shows the onboarding text.
 
 Write the description around a task someone can finish, such as finding a
 failed build or appending a spreadsheet row. Keep account setup in
-`onboarding`. Two optional fields in `integration.json` help clients show the
-integration before installation.
+`onboarding`. Use these fields in `integration.json` to describe the integration
+before installation.
 
-- `capabilities` lists the exact tool names without the app prefix, in sorted
-  order. For the starter, use `["summarize_incidents"]`. The catalog tests and
-  verification matrix compare this list with actual tools. The names describe
-  the integration and never grant access.
-- `icon` contains integer `width` and `height` between 1 and 512 and an array
+- `capabilities` must list every tool name in sorted order without the app
+  prefix. For the starter, use `["summarize_incidents"]`. The list grants no access.
+- `without_account` lists every `readOnly: true` tool with no account access,
+  also in sorted order. Omit the field if none qualify. A tool inherits the
+  app's accounts unless it declares `network`. With `network: {}` or just
+  `network.publicOrigins`, a tool has no account access.
+- The optional `icon` contains integer `width` and `height` between 1 and 512 and an array
   of up to eight `paths`. Each path contains a solid `fill` such as
   `"#2166ff"` and SVG path data in `d` starting with a move command. Use only
   coordinates and path commands, with a limit of 8 KiB per path and 16 KiB
   per icon. See [icon sources](icons.md) and
   [the GitHub entry](../integrations/github/integration.json).
 
-Bump the integration version when changing either field. Run `npm run build`
+Bump the integration version when changing any field. Run `npm run build`
 and check the resulting entry in `dist/index.json` before publishing.

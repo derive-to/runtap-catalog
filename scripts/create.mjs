@@ -8,7 +8,7 @@ import catalog from "../package.json" with { type: "json" };
 const { "@runtap/sdk": sdkDependency, esbuild, typescript } = catalog.devDependencies;
 
 const sdk = fileURLToPath(new URL("../" + sdkDependency.slice("file:".length), import.meta.url));
-const publisherScripts = ["build.mjs", "release.mjs", "pack.py"];
+const publisherScripts = ["build.mjs", "release.mjs", "listings.mjs", "pack.py"];
 const usage = "Usage: npm run create -- <integration-id> [directory]";
 
 const readme = (id, title) => `# ${title}
@@ -23,14 +23,17 @@ npm test
 npm run build
 \`\`\`
 
-Edit \`integrations/${id}/app.ts\` to change the tool.
-Update its test, the tool names in \`capabilities\` and the setup text in \`integration.json\`.
-List only reads that work before connecting an account in \`without_account\`.
+Edit \`integrations/${id}/app.ts\` and update its test.
+In \`integration.json\`, revise the setup text. List every tool in
+\`capabilities\` and every read-only tool with no account access in \`without_account\`.
+Sort both lists by tool name. Omit \`without_account\` if no reads qualify.
 The build writes \`dist/index.json\` and the app file it references.
 
 ## Prepare a release
 
 The publisher needs Python 3. Check that \`python3 --version\` works in your terminal.
+The release command checks both lists against the bundle without running the app.
+Use literal tool names, \`readOnly\` flags, and account lists if it cannot infer them.
 
 \`\`\`sh
 npm run release -- --initial --id first --output dist/first-release
