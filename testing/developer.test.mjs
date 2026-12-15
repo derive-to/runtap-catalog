@@ -76,6 +76,48 @@ test("an external project scaffolds, tests and publishes independently", { timeo
   }
 });
 
+test("the standalone publisher checks tool names and account-free reads without executing the app", async t => {
+  const directory = await mkdtemp(join(tmpdir(), "rt-listing-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const { npm, source } = await scaffold(directory);
+  const app = join(source, "app.ts");
+  const metadata = join(source, "integration.json");
+  const starter = JSON.parse(await readFile(metadata, "utf8"));
+  const output = join(directory, "release");
+  const release = async changes => {
+    await writeFile(metadata, JSON.stringify({ ...starter, ...changes }));
+    return npm(["run", "release", "--", "--initial", "--id", "example", "--output", output]);
+  };
+  await writeFile(join(source, "extra.ts"), `
+    const read = { readOnly: true, input: { type: "object" }, run: () => 3 } as const;
+    export const extra = { count_unresolved: { ...read, network: {} } };`);
+  const expanded = 'import { extra } from "./extra.ts";\n' +
+    (await readFile(app, "utf8")).replace("  tools: {", "  tools: { ...extra,");
+  await writeFile(app, expanded);
+  await npm(["run", "check"]);
+  await npm(["test"]);
+  const capabilities = ["count_unresolved", "summarize_incidents"];
+  await assert.rejects(release({}), { stderr: /capabilities.*count_unresolved/ });
+  await assert.rejects(release({ capabilities: undefined, without_account: undefined }), { stderr: /capabilities/ });
+  await assert.rejects(release({ capabilities: ["removed", "summarize_incidents"] }), { stderr: /capabilities.*removed/ });
+  await assert.rejects(release({ capabilities }), { stderr: /without_account.*count_unresolved/ });
+  await writeFile(app, expanded.replace("...extra", "...Object.fromEntries(Object.entries(extra))"));
+  await assert.rejects(release({}), { stderr: /cannot determine tools/ });
+  await writeFile(app, expanded.replace("readOnly: true", "readOnly: false"));
+  await assert.rejects(release({ capabilities, without_account: capabilities }), { stderr: /without_account.*summarize_incidents/ });
+  const connected = expanded.replace("  tools: {", `  accounts: {
+    helpdesk: { scope: "personal", origin: "https://api.example.com" },
+  },
+  tools: {`);
+  await writeFile(app, connected + '\nif ("process" in globalThis) throw new Error("Publisher ran the app");');
+  await assert.rejects(release({ capabilities, without_account: capabilities }), { stderr: /without_account.*summarize_incidents/ });
+  await release({ capabilities, without_account: ["count_unresolved"] });
+  const { stdout } = await exec("tar", ["-xOzf", join(output, "catalog-example.tar.gz"), "index.json"]);
+  const [entry] = JSON.parse(stdout).apps;
+  assert.deepEqual(entry.capabilities, capabilities);
+  assert.deepEqual(entry.without_account, ["count_unresolved"]);
+});
+
 test("Runtap installs, reviews a new network permission, and removes an external release", {
   timeout: 90000,
   skip: !process.env.RUNTAP_FIXTURE_BIN && "Platform fixture executable is required",
@@ -132,11 +174,34 @@ test("Runtap installs, reviews a new network permission, and removes an external
         if (!response.ok) throw new Error("Status API returned HTTP " + response.status);
         const status = await response.json() as { service: string };`)
       .replace('text: open + " open', 'text: status.service + ": " + open + " open');
-    await writeFile(appSource, edited);
+    await writeFile(appSource, edited.replace("  tools: {", `  tools: {
+      status_count: {
+        readOnly: true, input: {type: "object", properties: {}, additionalProperties: false},
+        run() { return { count: 2 }; }
+      },`));
     const path = join(source, "integration.json");
     const metadata = JSON.parse(await readFile(path, "utf8"));
-    await writeFile(path, JSON.stringify({ ...metadata, version: "0.2.0" }));
+    await writeFile(path, JSON.stringify({ ...metadata, version: "0.2.0",
+      capabilities: ["status_count", "summarize_incidents"], without_account: ["status_count", "summarize_incidents"],
+    }));
     assert.equal((await release()).release, "0.2.0");
+
+    await page.goto(origin + "/catalog");
+    const button = name => page.getByRole("button", { name, exact: true });
+    await button("Catalog sources").click();
+    await button("catalog.runtap.test").click();
+    const search = page.getByRole("searchbox", { name: "Search catalog" });
+    await button("Review update").waitFor();
+    await search.fill(id + ".status_count");
+    const update = button("Review update for Status count");
+    await update.waitFor();
+    assert.equal(await page.getByRole("link", { name: /Status count/ }).count(), 0);
+    assert.equal(await button("Install Helpdesk Status").count(), 0);
+    await update.press("Enter");
+    await page.getByText(/Opens Status count after the update/).waitFor();
+    await button("Update Helpdesk Status").waitFor();
+    assert.equal((await api("/api/apps"))[0].catalog.release, "0.1.0");
+    if (process.env.RUNTAP_EVIDENCE) await page.screenshot({path:join(process.env.RUNTAP_EVIDENCE,"update-action.png")});
 
     const candidate = await listed();
     await api("/api/catalog/update","POST",{...candidate,active:"0".repeat(64)},409);
@@ -152,6 +217,13 @@ test("Runtap installs, reviews a new network permission, and removes an external
     assert.deepEqual(seen, [], "Staging the release grants no outbound access");
     const active = await api(app + "/activation-review", "POST", { token: staged.token });
     assert.equal(active.digest, staged.version.digest);
+    await page.goto(origin + "/catalog");
+    await button("Catalog sources").click();
+    await button("catalog.runtap.test").click();
+    await search.fill(id + ".status_count");
+    await page.getByRole("link", {name: "Status count · " + id, exact: true}).press("Enter");
+    await page.waitForURL(address => address.searchParams.get("tool") === "status_count");
+    assert.ok((await client.listTools()).tools.every(item => item.name !== id + ".status_count"));
     assert.deepEqual(await mcp(client, tool, input), { total: 11, text: "Helpdesk: 3 open, 8 resolved" });
     assert.deepEqual(seen, [upstream + "/api/status"]);
 
