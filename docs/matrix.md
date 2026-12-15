@@ -514,7 +514,7 @@ Connect a Sentry bearer token with event:read, project:read, and org:read scopes
 
 Read channels and threads, post updates and react to messages.
 
-An editor connects the shared bot and invites it to the channel. Posting and editing messages requires only chat:write. Add reading or reactions separately. Administrators need an HTTPS Runtap address for Slack.
+An editor chooses what the shared Slack bot can do and connects it once. Invite the bot to the channels it needs. Each post, edit or reaction needs approval. Slack requires an HTTPS callback.
 
 [API 1](https://docs.slack.dev/reference/methods/) · [API 2](https://docs.slack.dev/apis/web-api/rate-limits/) · [API 3](https://docs.slack.dev/authentication/verifying-requests-from-slack/) · [API 4](https://docs.slack.dev/ai/slack-mcp-server/) · [API 5](https://docs.slack.dev/reference/methods/oauth.v2.access/)
 

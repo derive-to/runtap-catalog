@@ -147,15 +147,17 @@ Limit access to provider URL logs because the token is part of the URL.
 
 ## Post a weekly Slack report
 
-As an editor, choose **Post and edit messages** for a known channel and
-invite the bot to that channel. Sending and updating messages request only
+As an editor, open Slack in **Connections** and choose what the shared bot can do.
+Select **Post and edit messages** for a known channel ID. This alone requests
 [chat:write](https://docs.slack.dev/reference/methods/chat.postMessage/).
-If your agent knows only a channel name, choose **Read conversations** and ask it to
+If your agent knows only a channel name, also select **Read conversations**.
+Connect once, invite the bot to the channel and ask your agent to
 call `list_conversations` with `{"name":"#ops"}`. Follow `nextCursor` even
 when a page has no matches. Confirm the destination if multiple IDs match.
 For an emoji reaction, choose **Add reactions** and grant
 [reactions:write](https://docs.slack.dev/reference/methods/reactions.add/)
-to the bot. Each write needs approval. The bot can identify
+to the bot. You can choose several permissions together or add one later
+by selecting the same saved account. Each write needs approval. The bot can identify
 itself using [auth.test](https://docs.slack.dev/reference/methods/auth.test/)
 without reading channel history. Slack can retain grants from earlier installs
 of the same bot. Check the installed app’s permissions in Slack too.
