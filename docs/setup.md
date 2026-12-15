@@ -5,7 +5,7 @@ In **Overview**, choose **Account purpose** if you see more than one choice.
 Check where requests go and who can use the account.
 
 - A **Personal account** is yours. Other members sign in to their own accounts.
-- An editor connects a **Shared account**, such as a Slack bot. Anyone who can
+- An editor connects a **Shared account**, such as a Slack app. Anyone who can
   use the corresponding tools can act through that account.
 
 ## Sign in with your provider
@@ -147,17 +147,21 @@ Limit access to provider URL logs because the token is part of the URL.
 
 ## Post a weekly Slack report
 
-As an editor, open Slack in **Connections** and choose what the shared bot can do.
+As an editor, open Slack in **Connections** and choose what people with
+access to this integration can do through the shared Slack app.
 Select **Post and edit messages** for a known channel ID. This alone requests
 [chat:write](https://docs.slack.dev/reference/methods/chat.postMessage/).
 If your agent knows only a channel name, also select **Read conversations**.
-Connect once, invite the bot to the channel and ask your agent to
+For emoji reactions, choose **Add reactions** ([reactions:write](https://docs.slack.dev/reference/methods/reactions.add/)).
+
+Choose **Connect Slack** to sign in or **Use saved connection** to reuse
+an existing Slack app. If you have several connections, choose the one
+to use first. Use **Manage permissions** to change access later.
+
+Invite the Slack app to the channel and ask your agent to
 call `list_conversations` with `{"name":"#ops"}`. Follow `nextCursor` even
 when a page has no matches. Confirm the destination if multiple IDs match.
-For an emoji reaction, choose **Add reactions** and grant
-[reactions:write](https://docs.slack.dev/reference/methods/reactions.add/)
-to the bot. You can choose several permissions together or add one later
-by selecting the same saved account. Each write needs approval. The bot can identify
-itself using [auth.test](https://docs.slack.dev/reference/methods/auth.test/)
-without reading channel history. Slack can retain grants from earlier installs
-of the same bot. Check the installed app’s permissions in Slack too.
+Each write needs approval. **Check connection** identifies the Slack app
+using [auth.test](https://docs.slack.dev/reference/methods/auth.test/)
+without reading channel history. Turning off access in Runtap leaves the
+app's permissions in Slack unchanged.

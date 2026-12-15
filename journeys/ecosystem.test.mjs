@@ -211,7 +211,7 @@ async function connectOAuth(page, origin, app, slot, species, label, accountId) 
       await field("Client ID").fill("journey-slack");
       assert.equal(await field("Client authentication").inputValue(), "client_secret_basic");
       await field("Client secret").fill("fixture-secret");
-      await field("Bot name").fill(label);
+      await field("Connection name").fill(label);
     }
     const post = page.waitForRequest(r => new URL(r.url()).pathname === path && r.method() === "POST");
     await button(action).click();
