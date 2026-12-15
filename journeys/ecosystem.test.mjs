@@ -203,19 +203,23 @@ async function connectOAuth(page, origin, app, slot, species, label, accountId) 
       if (setup) assert.equal(clients[0].id, setup);
       setup = { id: clients[0].id, revision: clients[0].revision };
       if (accountId) await field("Account").selectOption(accountId);
-      else await page.getByText("Connection options", { exact: true }).click();
+      else {
+        await page.getByText("Connection options", { exact: true }).click();
+        await field("New account name").fill(label);
+      }
     } else {
       await field("Client ID").fill("journey-slack");
       assert.equal(await field("Client authentication").inputValue(), "client_secret_basic");
       await field("Client secret").fill("fixture-secret");
+      await field("Bot name").fill(label);
     }
-    if (!accountId) await field("New account name").fill(label);
     const post = page.waitForRequest(r => new URL(r.url()).pathname === path && r.method() === "POST");
     await button(action).click();
     const submitted = (await post).postDataJSON();
     assert.equal(submitted.version, version);
     assert.equal(submitted.configuration, configuration);
     if (setup) assert.deepEqual(submitted.client, setup);
+    if (app === "slack") assert.deepEqual(submitted.bot.enabled, [slot]);
   } else {
     const { authorization_url } = await browserJson(page, origin, path, "POST", {
       version, configuration,
