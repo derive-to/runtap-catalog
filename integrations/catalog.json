@@ -1,0 +1,33 @@
+{
+  "featured": ["github", "slack", "gmail", "linear", "notion", "google-calendar"],
+  "categories": {
+    "airtable": "Databases",
+    "cloudflare": "Cloud hosting",
+    "confluence": "Documents",
+    "discord": "Team chat",
+    "figma": "Design",
+    "github": "Developer tools",
+    "gitlab": "Developer tools",
+    "gmail": "Email",
+    "google-calendar": "Calendars",
+    "google-docs": "Documents",
+    "google-drive": "Files",
+    "google-sheets": "Spreadsheets",
+    "hetzner": "Cloud hosting",
+    "hubspot": "CRM",
+    "jira": "Project management",
+    "linear": "Project management",
+    "microsoft-365": "Email",
+    "notion": "Documents",
+    "postgresql": "Databases",
+    "posthog": "Analytics",
+    "salesforce": "CRM",
+    "sentry": "Developer tools",
+    "slack": "Team chat",
+    "stripe": "Payments",
+    "supabase": "Databases",
+    "telegram": "Team chat",
+    "vercel": "Cloud hosting",
+    "zoom": "Video meetings"
+  }
+}

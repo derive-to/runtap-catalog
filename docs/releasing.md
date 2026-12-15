@@ -5,6 +5,11 @@ or published bytes change. A shared helper can change several bundles.
 Tests and formatting can keep their existing versions if the resulting
 artifacts are identical.
 
+Use [catalog.json](../integrations/catalog.json) to feature integrations and
+group them for search. The full catalog lists featured integrations first,
+then the rest by ID. Changing this file does not change any app’s version,
+permissions or standalone archive. Independent catalogs can omit the file.
+
 On pull requests, pushes to `main` and manual runs, CI rebuilds the comparison
 commit with its locked dependencies, verifies checksums and attaches artifacts
 to the workflow run. Manual runs require a comparison commit.
@@ -49,6 +54,11 @@ The output contains the complete feed in `catalog-<id>.tar.gz`, a standalone
 Each archive contains a usable `index.json` and every file it references.
 For a custom catalog, extract the complete archive or use a standalone
 archive as a separate feed for one integration.
+
+An index with categories uses format 2. Plain indexes and single-integration
+archives use format 1. Both contain the same app files. If you add categories
+to a published feed, serve it at a new URL until all readers support format 2.
+Changing the order or categories alone leaves installed app versions intact.
 
 Retain the prior artifacts and use the manifest as the next release's baseline.
 

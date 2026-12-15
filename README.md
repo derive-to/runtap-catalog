@@ -14,10 +14,12 @@ allow `get_public_repository`. The public read needs no GitHub account.
 
 You can also try it from the dashboard.
 
-1. Open **Connections → Integrations → Add integration**. Search for GitHub.
-2. Select **Install GitHub**, review the tools, destinations and account
-   permissions, then confirm **Install GitHub**.
-3. In **Overview**, select **Get public repository**. Enter `rust-lang` for
+1. Open **Connections → Integrations** and search for GitHub. If it’s already
+   installed, choose **Get public repository** and skip to step 3.
+2. Select **Review and install** on the GitHub card. Check the tools,
+   destinations and account permissions, then confirm **Install GitHub**.
+   In **Overview**, choose **Get public repository**.
+3. Enter `rust-lang` for
    **Repository owner** and `rust` for **Repository name**, then choose
    **Run tool**.
 
@@ -39,9 +41,10 @@ saving an inaccurate count.
   URL of its `index.json` and select **Load catalog**.
 - Return to the catalog to inspect changes to permissions
   and affected automations. Use the integration’s **Settings** to remove it.
-  **Unlink account** keeps the saved account available to other apps. To delete
-  it from Runtap, choose **Remove account** under **Connections → Integrations
-  → Connected accounts**.
+  **Unlink account** keeps the saved account available to other apps.
+  After the last link, the account owner can choose **Review saved account**
+  to remove it or simply keep it for later. You can also remove it from
+  **Connections → Integrations → Connected accounts**.
 
 List the bundled integrations with `runtap app catalog --feed local`. For
 an offline example, install Ledger from **Apps** in Runtap.
