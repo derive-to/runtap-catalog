@@ -569,6 +569,23 @@ test("published catalog workflows cross providers through MCP, Chromium and sche
       await browserJson(page, origin, base + "/schedules/" + series.id, "DELETE", undefined, 204);
     });
 
+    await t.test("unlinking Gmail reading keeps the saved account and its other links", async () => {
+      await page.goto(origin + "/apps?app=gmail&view=access&purpose=google");
+      const picker = page.getByLabel("Connected account", { exact: true });
+      await picker.locator("option:checked").filter({ hasText: google.label }).waitFor({ state: "attached" });
+      await picker.selectOption({ label: "No account" });
+      await page.getByText("Other account links stay in place.", { exact: false }).waitFor();
+      await page.getByRole("button", { name: "Unlink account", exact: true }).click();
+      await page.getByText("Account unlinked for “Read mail”. It’s still saved in Runtap.", { exact: true }).waitFor();
+      const linked = (app, purpose) => browserJson(page, origin, "/api/apps/" + app + "/accounts/" + purpose);
+      assert.equal(await linked("gmail", "google"), null);
+      assert.equal((await linked("gmail", "google_compose")).id, google.id);
+      assert.equal((await linked("google-calendar", "google")).id, google.id);
+      assert.equal((await linked("google-sheets", "google")).id, google.id);
+      assert.deepEqual((await browserJson(page, origin, "/api/accounts")).find(a => a.id === google.id),
+        accounts.find(a => a.id === google.id));
+    });
+
     assert.deepEqual(provider.problems, []);
   } finally {
     for (const problem of provider?.problems ?? []) t.diagnostic(String(problem));
