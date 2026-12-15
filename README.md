@@ -39,7 +39,9 @@ saving an inaccurate count.
   URL of its `index.json` and select **Load catalog**.
 - Return to the catalog to inspect changes to permissions
   and affected automations. Use the integration’s **Settings** to remove it.
-  Disconnect saved accounts separately under **Connections → Integrations**.
+  **Unlink account** keeps the saved account available to other apps. To delete
+  it from Runtap, choose **Remove account** under **Connections → Integrations
+  → Connected accounts**.
 
 List the bundled integrations with `runtap app catalog --feed local`. For
 an offline example, install Ledger from **Apps** in Runtap.
