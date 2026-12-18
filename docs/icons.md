@@ -4,7 +4,7 @@ The catalog identifies each service by name and mark. The marks belong to
 their respective owners. Use them only to identify the integration. Their
 appearance here does not imply endorsement.
 
-The artwork comes from two collections.
+The provider marks come from two collections. Axiom uses a generic log symbol.
 
 - Gil Barbara’s [SVG Logos](https://github.com/gilbarbara/logos), via
   [@iconify-json/logos 1.2.21](https://www.npmjs.com/package/@iconify-json/logos/v/1.2.21).
@@ -28,11 +28,12 @@ translucent overlays. The catalog does not contact an icon service.
 | Integration | Source |
 | --- | --- |
 | Airtable | [SVG Logos · airtable](https://icon-sets.iconify.design/logos/airtable/) |
+| Axiom | Original log lines symbol |
 | Cloudflare | [SVG Logos · cloudflare-icon](https://icon-sets.iconify.design/logos/cloudflare-icon/) |
 | Confluence | [SVG Logos · confluence](https://icon-sets.iconify.design/logos/confluence/) |
 | Discord | [SVG Logos · discord-icon](https://icon-sets.iconify.design/logos/discord-icon/) |
 | Figma | [SVG Logos · figma](https://icon-sets.iconify.design/logos/figma/) |
-| GitHub | [SVG Logos · github-icon](https://icon-sets.iconify.design/logos/github-icon/) |
+| GitHub and GitHub Source | [SVG Logos · github-icon](https://icon-sets.iconify.design/logos/github-icon/) |
 | GitLab | [SVG Logos · gitlab-icon](https://icon-sets.iconify.design/logos/gitlab-icon/) |
 | Gmail | [SVG Logos · google-gmail-2020](https://icon-sets.iconify.design/logos/google-gmail-2020/) |
 | Google Calendar | [SVG Logos · google-calendar-2020](https://icon-sets.iconify.design/logos/google-calendar-2020/) |
