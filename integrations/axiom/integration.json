@@ -1,0 +1,35 @@
+{
+  "id": "axiom",
+  "title": "Axiom",
+  "version": "0.1.0",
+  "description": "Count events, failed operations, slow requests and feedback in a bounded log window.",
+  "configuration": {
+    "label": "Axiom edge deployment",
+    "choices": [
+      "https://us-east-1.aws.edge.axiom.co",
+      "https://eu-central-1.aws.edge.axiom.co"
+    ]
+  },
+  "onboarding": "Choose the dataset edge deployment. Connect an organization API token with query access only to the approved datasets.",
+  "docs": [
+    "https://axiom.co/docs/restapi/endpoints/queryEdge",
+    "https://axiom.co/docs/reference/edge-deployments"
+  ],
+  "capabilities": [
+    "summarize_logs"
+  ],
+  "icon": {
+    "width": 24,
+    "height": 24,
+    "paths": [
+      {
+        "fill": "#262a36",
+        "d": "M2 2H22V22H2Z"
+      },
+      {
+        "fill": "#f4f6ff",
+        "d": "M6 6H18V8H6ZM6 11H14V13H6ZM6 16H10V18H6Z"
+      }
+    ]
+  }
+}

@@ -2,11 +2,13 @@
   "featured": ["github", "slack", "gmail", "linear", "notion", "google-calendar"],
   "categories": {
     "airtable": "Databases",
+    "axiom": "Developer tools",
     "cloudflare": "Cloud hosting",
     "confluence": "Documents",
     "discord": "Team chat",
     "figma": "Design",
     "github": "Developer tools",
+    "github-source": "Developer tools",
     "gitlab": "Developer tools",
     "gmail": "Email",
     "google-calendar": "Calendars",
