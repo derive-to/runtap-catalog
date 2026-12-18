@@ -1,8 +1,8 @@
 {
   "id": "axiom",
   "title": "Axiom",
-  "version": "0.1.0",
-  "description": "Count events, failed operations, slow requests and feedback in a bounded log window.",
+  "version": "0.2.0",
+  "description": "Count service errors, events, failed operations, slow requests and feedback in a bounded log window.",
   "configuration": {
     "label": "Axiom edge deployment",
     "choices": [
