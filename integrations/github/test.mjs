@@ -187,3 +187,27 @@ test("counts only open issues for public tracking and refuses incomplete search 
   assert.equal(result.openIssueCount, 13);
   await assert.rejects(lookup(true), /incomplete/i);
 });
+
+test("posts one review with comments on the lines it is about", async () => {
+  const { app, call, requests } = await fixture(import.meta.url, ({ method }) =>
+    Response.json(method === "GET" ? [{ id: 9, path: "worker.ts", line: 12 }] : { id: 80, state: "COMMENTED" }));
+  const pull = { owner: "acme", repo: "app", number: 12 }, sha = "c".repeat(40);
+  const review = { ...pull, sha, body: "One question.", event: "COMMENT" };
+  const comments = [
+    { path: "worker.ts", line: 12, body: "Can this be null?" },
+    { path: "worker.ts", line: 9, startLine: 7, side: "LEFT", body: "Why remove this?" },
+  ];
+  assert.equal((await call("review_pull_request", { ...review, comments })).id, 80);
+  assert.equal(app.tools.review_pull_request.approval, true);
+  assert.equal(requests[0].method, "POST");
+  assert.equal(requests[0].url.pathname, "/repos/acme/app/pulls/12/reviews");
+  assert.deepEqual(JSON.parse(requests[0].body), {
+    commit_id: sha, body: "One question.", event: "COMMENT", comments: [
+      { path: "worker.ts", line: 12, side: "RIGHT", body: "Can this be null?" },
+      { path: "worker.ts", line: 9, side: "LEFT", body: "Why remove this?", start_line: 7, start_side: "LEFT" },
+    ],
+  });
+  await assert.rejects(call("review_pull_request", { ...review, sha: "main" }), /pattern/);
+  assert.equal((await call("list_review_comments", pull)).data[0].line, 12);
+  assert.equal(requests[1].url.pathname, "/repos/acme/app/pulls/12/comments");
+});
