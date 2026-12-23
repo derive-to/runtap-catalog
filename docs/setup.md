@@ -108,9 +108,9 @@ allows it.
 ## Use an access token
 
 1. Create a token with the provider. Limit it to the resources and permissions you
-   need. For GitHub issue, pull request, and Actions reads, create a fine-grained
-   token for the selected repositories with **Issues**, **Pull requests**, and
-   **Actions** read access. [GitHub token permissions](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
+   need. For GitHub code, issue, pull request, and Actions reads, create a fine-grained
+   token for the selected repositories with **Contents**, **Issues**, **Pull requests**,
+   and **Actions** read access. [GitHub token permissions](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
 2. On the integration's **Overview**, check the destination. For GitHub it
    should be `https://api.github.com`. Enter an **Account name** and
    **Provider access token**. Use **Connect another account** if a saved

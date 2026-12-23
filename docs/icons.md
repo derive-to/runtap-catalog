@@ -33,7 +33,7 @@ translucent overlays. The catalog does not contact an icon service.
 | Confluence | [SVG Logos · confluence](https://icon-sets.iconify.design/logos/confluence/) |
 | Discord | [SVG Logos · discord-icon](https://icon-sets.iconify.design/logos/discord-icon/) |
 | Figma | [SVG Logos · figma](https://icon-sets.iconify.design/logos/figma/) |
-| GitHub and GitHub Source | [SVG Logos · github-icon](https://icon-sets.iconify.design/logos/github-icon/) |
+| GitHub | [SVG Logos · github-icon](https://icon-sets.iconify.design/logos/github-icon/) |
 | GitLab | [SVG Logos · gitlab-icon](https://icon-sets.iconify.design/logos/gitlab-icon/) |
 | Gmail | [SVG Logos · google-gmail-2020](https://icon-sets.iconify.design/logos/google-gmail-2020/) |
 | Google Calendar | [SVG Logos · google-calendar-2020](https://icon-sets.iconify.design/logos/google-calendar-2020/) |

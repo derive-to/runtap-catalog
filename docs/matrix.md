@@ -13,7 +13,7 @@ The [workflow tests](../journeys/README.md) cover browser approvals, real MCP cl
 | [Confluence](#confluence) | 7 | 2 | 7 | atlassian · personal · OAuth, publishing · personal · OAuth |
 | [Discord](#discord) | 7 | 2 | 7 | discord · app · Bot |
 | [Figma](#figma) | 8 | 1 | 8 | figma · personal · OAuth |
-| [GitHub](#github) | 14 | 2 | 14 | github · personal · Bearer |
+| [GitHub](#github) | 18 | 3 | 18 | github · personal · Bearer |
 | [GitLab](#gitlab) | 12 | 2 | 12 | gitlab · personal · Bearer |
 | [Gmail](#gmail) | 11 | 3 | 11 | google · personal · OAuth, google_compose · personal · OAuth, google_organize · personal · OAuth |
 | [Google Calendar](#google-calendar) | 8 | 3 | 8 | google · personal · OAuth, google_write · personal · OAuth |
@@ -140,9 +140,9 @@ Sign in with a Figma account that can open the files and folders you need. Admin
 
 ## github
 
-Track public repository stars and open issues, review pull requests and check GitHub Actions runs.
+Read code, review pull requests, track issues and check GitHub Actions runs.
 
-Public repository metrics need no account. For other tools, connect a fine-grained GitHub personal access token. Select the repositories you will work in and grant read access to Issues, Pull requests and Actions. Grant Issues write only when you need to open issues or post comments. Configure a signed webhook under Runs for repository events.
+Public repository metrics need no account. For other tools, connect a fine-grained GitHub personal access token. Select the repositories you will work in and grant read access to Contents, Issues, Pull requests and Actions. Grant Issues write only when you need to open issues or post comments, and Pull requests write to post reviews. Configure a signed webhook under Runs for repository events.
 
 [API 1](https://docs.github.com/en/rest) · [API 2](https://github.com/github/rest-api-description) · [API 3](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries) · [API 4](https://github.com/github/github-mcp-server) · [API 5](https://docs.github.com/en/rest/actions/workflow-jobs)
 
@@ -165,6 +165,10 @@ Public repository metrics need no account. For other tools, connect a fine-grain
 | `list_pull_requests` | Read | Passed | List pull requests in a repository with an optional state filter. |
 | `get_pull_request` | Read | Passed | Read a pull request's description, branches, review metadata and merge state. |
 | `list_pull_request_files` | Read | Passed | Inspect changed files in a pull request with per-file status and available patch text. |
+| `read_file` | Read | Passed | Read UTF-8 source lines at a full commit SHA. Pass nextLine as start to continue. |
+| `compare_commits` | Read | Passed | Compare full base and head SHAs. Return divergence, merge base and a page of commit IDs on head since the merge base. Keep limit fixed across pages. |
+| `list_review_comments` | Read | Passed | Read a page of review comments on a pull request's code, with their files and lines. |
+| `review_pull_request` | Approval | Passed | Post one review on a pull request, with optional comments on lines of its diff. Pass the head commit you read. Requires approval. |
 | `list_workflow_runs` | Read | Passed | List recent GitHub Actions runs by repository, with optional branch or commit SHA filters. |
 | `list_workflow_jobs` | Read | Passed | Read GitHub Actions jobs and individual step conclusions for a workflow run. Defaults to its latest attempt. |
 | `list_releases` | Read | Passed | List repository releases and their published notes and artifacts. |

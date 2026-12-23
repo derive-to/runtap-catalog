@@ -24,7 +24,7 @@ test("follow a failure group to a file at the compared revision", async () => {
 
   const repo = { owner: "example", repo: "store" };
   const base = "a".repeat(40), head = "b".repeat(40);
-  const source = await fixture(new URL("../integrations/github-source/test.mjs", import.meta.url), req => {
+  const source = await fixture(new URL("../integrations/github/test.mjs", import.meta.url), req => {
     assert.equal(req.method, "GET");
     if (req.url.pathname === "/repos/example/store/compare/" + base + "..." + head) {
       return Response.json({ status: "ahead", merge_base_commit: { sha: base }, ahead_by: 1, behind_by: 0, commits: [{ sha: head }] });
