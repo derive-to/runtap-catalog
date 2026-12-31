@@ -278,7 +278,7 @@ export default defineApp({
       description: "Merge a pull request. Pass the head commit you read: the merge is refused if the branch has moved since. Requires approval.",
       input: object({
         ...item, sha: commit("Full head SHA the pull request must be at"),
-        method: { type: "string", enum: ["merge", "squash", "rebase"] },
+        method: { type: "string", enum: ["merge", "squash", "rebase"], description: "Defaults to merge. Use one the repository allows." },
       }, ["owner", "repo", "number", "sha"]), approval: true,
       run: (ctx, input) => github(ctx.account("github"), `${repoPath(input)}/pulls/${input.number}/merge`, "PUT", {
         sha: input.sha, merge_method: input.method,

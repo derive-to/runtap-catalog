@@ -1,6 +1,6 @@
 # Integration verification
 
-28 independently packaged apps · 232 inspected tools · 69 reviewed writes · 232 distinct handlers returning successfully through the direct fixture helper.
+28 independently packaged apps · 236 inspected tools · 70 reviewed writes · 236 distinct handlers returning successfully through the direct fixture helper.
 
 The daemon inspected every published build. Direct fixture counts come from successful calls through the catalog test helper with synthetic API responses. A dash means no such receipt. It may have a separate journey or negative test. Inspected tools without handler evidence remain unverified at the provider boundary.
 
@@ -142,7 +142,7 @@ Sign in with a Figma account that can open the files and folders you need. Admin
 
 Read code, open, review and merge pull requests, track issues and check GitHub Actions runs.
 
-Public repository metrics need no account. For other tools, connect a fine-grained GitHub personal access token. Select the repositories you will work in and grant read access to Contents, Issues, Pull requests and Actions. Grant Issues write only when you need to open issues or post comments, Pull requests write to open pull requests or post reviews, and Contents write to merge one. Configure a signed webhook under Runs for repository events.
+Public repository metrics need no account. For other tools, connect a fine-grained GitHub personal access token for the repositories you will work in, with read access to Contents, Issues, Pull requests and Actions. Grant write only as needed: Issues to open issues or comment, Pull requests to open or review them, Contents to merge. Configure a signed webhook under Runs for repository events.
 
 [API 1](https://docs.github.com/en/rest) · [API 2](https://github.com/github/rest-api-description) · [API 3](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries) · [API 4](https://github.com/github/github-mcp-server) · [API 5](https://docs.github.com/en/rest/actions/workflow-jobs)
 
