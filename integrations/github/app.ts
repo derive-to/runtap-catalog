@@ -267,7 +267,7 @@ export default defineApp({
       network: { accounts: ["github"] },
       description: "Open a pull request from one branch into another in the same repository. Requires approval.",
       input: object({
-        ...repository, head: text("Branch the changes are on", 255), base: text("Branch to merge into", 255),
+        ...repository, head: { ...text("Branch the changes are on", 255), pattern: "^[^:]+$" }, base: text("Branch to merge into", 255),
         title: text("Title", 256), body: text("Description Markdown body", 65536), draft: { type: "boolean" },
       }, ["owner", "repo", "head", "base", "title"]), approval: true,
       run: (ctx, { head, base, title, body, draft, ...input }) =>

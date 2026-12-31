@@ -223,6 +223,7 @@ test("opens a pull request and merges it at the commit that was read", async () 
   assert.equal(requests[0].url.pathname, "/repos/acme/app/pulls");
   assert.deepEqual(JSON.parse(requests[0].body), { head: "data/week-18", base: "main", title: "Week 18", body: "Elo after week 18." });
   await assert.rejects(call("open_pull_request", { ...repo, head: "data/week-18", title: "Week 18" }), /base/);
+  await assert.rejects(call("open_pull_request", { ...repo, head: "someone:data/week-18", base: "main", title: "Week 18" }), /pattern/);
   assert.equal((await call("merge_pull_request", { ...repo, number: 31, sha, method: "squash" })).merged, true);
   assert.equal(app.tools.merge_pull_request.approval, true);
   assert.equal(requests[1].method, "PUT");
