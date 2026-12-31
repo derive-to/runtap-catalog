@@ -211,3 +211,24 @@ test("posts one review with comments on the lines it is about", async () => {
   assert.equal((await call("list_review_comments", pull)).data[0].line, 12);
   assert.equal(requests[1].url.pathname, "/repos/acme/app/pulls/12/comments");
 });
+
+test("opens a pull request and merges it at the commit that was read", async () => {
+  const { app, call, requests } = await fixture(import.meta.url, ({ method }) =>
+    Response.json(method === "POST" ? { number: 31, html_url: "https://github.com/acme/app/pull/31" } : { merged: true, sha: "d".repeat(40) }));
+  const repo = { owner: "acme", repo: "app" }, sha = "c".repeat(40);
+  const opened = await call("open_pull_request", { ...repo, head: "data/week-18", base: "main", title: "Week 18", body: "Elo after week 18." });
+  assert.equal(opened.number, 31);
+  assert.equal(app.tools.open_pull_request.approval, true);
+  assert.equal(requests[0].method, "POST");
+  assert.equal(requests[0].url.pathname, "/repos/acme/app/pulls");
+  assert.deepEqual(JSON.parse(requests[0].body), { head: "data/week-18", base: "main", title: "Week 18", body: "Elo after week 18." });
+  await assert.rejects(call("open_pull_request", { ...repo, head: "data/week-18", title: "Week 18" }), /base/);
+  await assert.rejects(call("open_pull_request", { ...repo, head: "someone:data/week-18", base: "main", title: "Week 18" }), /pattern/);
+  assert.equal((await call("merge_pull_request", { ...repo, number: 31, sha, method: "squash" })).merged, true);
+  assert.equal(app.tools.merge_pull_request.approval, true);
+  assert.equal(requests[1].method, "PUT");
+  assert.equal(requests[1].url.pathname, "/repos/acme/app/pulls/31/merge");
+  assert.deepEqual(JSON.parse(requests[1].body), { sha, merge_method: "squash" });
+  await assert.rejects(call("merge_pull_request", { ...repo, number: 31, sha: "main" }), /pattern/);
+  assert.equal(requests.length, 2);
+});
