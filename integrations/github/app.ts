@@ -263,6 +263,27 @@ export default defineApp({
         })),
       }),
     },
+    open_pull_request: {
+      network: { accounts: ["github"] },
+      description: "Open a pull request from one branch into another in the same repository. Requires approval.",
+      input: object({
+        ...repository, head: text("Branch the changes are on", 255), base: text("Branch to merge into", 255),
+        title: text("Title", 256), body: text("Description Markdown body", 65536), draft: { type: "boolean" },
+      }, ["owner", "repo", "head", "base", "title"]), approval: true,
+      run: (ctx, { head, base, title, body, draft, ...input }) =>
+        github(ctx.account("github"), `${repoPath(input)}/pulls`, "POST", { head, base, title, body, draft }),
+    },
+    merge_pull_request: {
+      network: { accounts: ["github"] },
+      description: "Merge a pull request. Pass the head commit you read: the merge is refused if the branch has moved since. Requires approval.",
+      input: object({
+        ...item, sha: commit("Full head SHA the pull request must be at"),
+        method: { type: "string", enum: ["merge", "squash", "rebase"] },
+      }, ["owner", "repo", "number", "sha"]), approval: true,
+      run: (ctx, input) => github(ctx.account("github"), `${repoPath(input)}/pulls/${input.number}/merge`, "PUT", {
+        sha: input.sha, merge_method: input.method,
+      }),
+    },
     list_workflow_runs: {
       network: { accounts: ["github"] },
       description: "List recent GitHub Actions runs by repository, with optional branch or commit SHA filters.",
